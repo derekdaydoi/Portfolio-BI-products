@@ -3,7 +3,7 @@
 **Phân tích một tháng vận hành game: người chơi, chuyển đổi sang trả tiền, giữ chân và cấu trúc doanh thu.**
 
 > Tác giả: **Nguyễn Thái Hoàng** · Bối cảnh: bài test chuyên môn Business Intelligence Executive cho một công ty phát hành game
-> Công cụ: Excel → Power BI (Power Query, DAX, custom visuals) · Dữ liệu mẫu do đề bài cung cấp, tháng 06/2023.
+> Công cụ: Excel → Power BI (Power Query, DAX, custom visuals) · Dữ liệu mẫu mô phỏng lại Job Freelance cho một công ty game (không tiết lộ tên), tháng 06/2023.
 
 ![Overview](images/page1.png)
 
