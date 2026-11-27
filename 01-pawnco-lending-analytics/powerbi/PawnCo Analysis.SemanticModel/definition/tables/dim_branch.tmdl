@@ -1,0 +1,71 @@
+table dim_branch
+	lineageTag: 66abac98-3625-412b-a96a-21658e36e740
+
+	column branch_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4e610d1e-8bc5-4c7d-a5a1-9916c15739ac
+		summarizeBy: none
+		sourceColumn: branch_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_name
+		dataType: string
+		lineageTag: 3dabec8e-12b6-4aa1-9399-942beb66a6a4
+		summarizeBy: none
+		sourceColumn: branch_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 535bfc3c-3d8b-461b-bd70-a7adae2e31c4
+		summarizeBy: none
+		sourceColumn: branch_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0486ab00-702d-4e85-81dc-f161a5e3cecc
+		summarizeBy: none
+		sourceColumn: open_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column close_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ff578642-a333-4b02-9168-11b2d8799799
+		summarizeBy: none
+		sourceColumn: close_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column branch_state
+		dataType: string
+		lineageTag: e50112ae-7f98-4d96-b1d7-5775e6a7a39a
+		summarizeBy: none
+		sourceColumn: branch_state
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_branch' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_branch = Source{[Schema="dw",Item="dim_branch"]}[Data]
+				in
+				    dw_dim_branch
+
+	annotation PBI_ResultType = Table
+

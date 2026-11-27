@@ -1,0 +1,40 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dw dim_agency","dw dim_branch","dw dim_channel","dw dim_dpd_bucket","dw dim_date","dw dim_customer","dw dim_product","dw fact_application","dw fact_campaign_member","dw fact_collection_action","dw fact_loan_month","dw fact_loan","dw fact_payment"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table dim_agency
+ref table dim_branch
+ref table dim_channel
+ref table dim_dpd_bucket
+ref table dim_date
+ref table dim_customer
+ref table dim_product
+ref table fact_application
+ref table fact_campaign_member
+ref table fact_collection_action
+ref table fact_loan_month
+ref table fact_loan
+ref table fact_payment
+ref table _Measures
+ref table 'MOB Axis'
+ref table fact_dpd_transition
+ref table fact_collateral_recovery
+ref table fact_agency_case
+ref table dim_roll_from
+ref table dim_roll_to
+ref table 'Bước phễu'
+ref table 'Bước cầu nối'
+
+ref cultureInfo en-US
+

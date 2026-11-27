@@ -1,0 +1,22 @@
+/// Trục của biểu đồ cầu nối dư nợ (waterfall dựng bằng cột chồng).
+table 'Bước cầu nối'
+	lineageTag: 07b50faa-70ef-4b53-b170-9d9b4757c2b8
+
+	column Bước
+		lineageTag: 5423a0c1-bf27-4e7f-9b83-6ba643fdaf7f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Bước]
+		sortByColumn: 'Thứ tự'
+
+	column 'Thứ tự'
+		isHidden
+		lineageTag: 60fcd893-5285-4a35-9603-71010405e643
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Thứ tự]
+
+	partition 'Bước cầu nối' = calculated
+		mode: import
+		source = DATATABLE ( "Bước", STRING, "Thứ tự", INTEGER, { { "Đầu năm", 1 }, { "Giải ngân", 2 }, { "Thu gốc", 3 }, { "Xóa nợ", 4 }, { "Rời tape", 5 }, { "Chênh lệch", 6 }, { "Cuối kỳ", 7 } } )
+

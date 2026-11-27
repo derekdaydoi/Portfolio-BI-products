@@ -1,0 +1,19 @@
+/// Trục tháng tuổi (MOB) 1-24 cho vintage, bảng rời không nối quan hệ
+table 'MOB Axis'
+	lineageTag: 7bb6f8ae-089b-4f01-a3b9-5b762f4a15d3
+
+	column MOB
+		lineageTag: be9a44fc-b24e-4170-a381-191676889216
+		isNameInferred
+		sourceColumn: [MOB]
+
+	column 'MOB nhãn' = "MOB " & [MOB]
+		dataType: string
+		lineageTag: 2585d2c1-9b1c-4481-9e31-d0fe26ac545d
+		summarizeBy: none
+		sortByColumn: MOB
+
+	partition 'MOB Axis' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 1, 24, 1 ), "MOB", [Value] )
+

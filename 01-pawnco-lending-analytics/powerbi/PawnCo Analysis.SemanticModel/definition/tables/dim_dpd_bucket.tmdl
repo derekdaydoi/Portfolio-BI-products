@@ -1,0 +1,74 @@
+table dim_dpd_bucket
+	lineageTag: 8e6ad629-195e-44fb-803c-5decd022bc1a
+
+	column dpd_bucket_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 03a81982-3f66-4ee9-9b41-4652c62560b6
+		summarizeBy: none
+		sourceColumn: dpd_bucket_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column bucket_label
+		dataType: string
+		lineageTag: 1c09dcaa-d646-405e-838f-b9ba5b43da6e
+		summarizeBy: none
+		sourceColumn: bucket_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column dpd_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ded73db-c624-414b-8983-09d08d07270b
+		summarizeBy: none
+		sourceColumn: dpd_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column dpd_max
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b107c82-f778-4964-91be-40b2fde3f366
+		summarizeBy: none
+		sourceColumn: dpd_max
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_par30
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e6c4c2cd-d2c0-4b70-9afc-28d4b7fcc88e
+		summarizeBy: none
+		sourceColumn: is_par30
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_npl
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9a6b70ae-4009-47da-86b1-3b3386cb4601
+		summarizeBy: none
+		sourceColumn: is_npl
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nhóm nợ' = MID ( [bucket_label], 4, 50 )
+		dataType: string
+		lineageTag: 3b02c422-8c1f-45e7-bd7d-1c91c2f4d94f
+		summarizeBy: none
+		sortByColumn: dpd_bucket_key
+
+	partition 'dw dim_dpd_bucket' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_dpd_bucket = Source{[Schema="dw",Item="dim_dpd_bucket"]}[Data]
+				in
+				    dw_dim_dpd_bucket
+
+	annotation PBI_ResultType = Table
+

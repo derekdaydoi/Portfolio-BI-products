@@ -1,0 +1,1170 @@
+/// Bảng chứa toàn bộ measure, không có dữ liệu
+table _Measures
+	lineageTag: ba30ac72-6e59-4379-b33e-2bd1aae6367c
+
+	/// Dư nợ gốc của HĐ đang hoạt động tại tháng chốt cuối cùng trong ngữ cảnh. Semi-additive: không cộng qua tháng.
+	measure 'Dư nợ' =
+			VAR _lastKey = MAX ( fact_loan_month[month_date_key] )
+			RETURN
+			    CALCULATE (
+			        SUM ( fact_loan_month[os] ),
+			        KEEPFILTERS ( fact_loan_month[status_group] = "ACTIVE" ),
+			        fact_loan_month[month_date_key] = _lastKey
+			    )
+		formatString: #,0
+		displayFolder: 1. Danh mục
+		lineageTag: 809c8b71-f95c-47bf-a85d-c19ef04fdec5
+
+	/// Số HĐ trạng thái ACTIVE tại tháng chốt cuối cùng trong ngữ cảnh.
+	measure 'Số HĐ đang vay' =
+			VAR _lastKey = MAX ( fact_loan_month[month_date_key] )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( fact_loan_month ),
+			        KEEPFILTERS ( fact_loan_month[status_group] = "ACTIVE" ),
+			        fact_loan_month[month_date_key] = _lastKey
+			    )
+		formatString: #,0
+		displayFolder: 1. Danh mục
+		lineageTag: 4ea928df-c47a-44ed-a9a4-b6e4959bb65e
+
+	measure 'Dư nợ bình quân / HĐ' = DIVIDE ( [Dư nợ], [Số HĐ đang vay] )
+		formatString: #,0
+		displayFolder: 1. Danh mục
+		lineageTag: 55e64cc9-6c27-4717-a62f-4ebb711456f0
+
+	/// Dư nợ quá hạn trên 30 ngày, cờ lấy từ dim_dpd_bucket.
+	measure 'Dư nợ PAR30' = CALCULATE ( [Dư nợ], dim_dpd_bucket[is_par30] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Danh mục\Rủi ro
+		lineageTag: de07f333-aa7f-471b-a0b0-3af0489633f9
+
+	/// Dư nợ quá hạn trên 90 ngày (nợ xấu), cờ lấy từ dim_dpd_bucket.
+	measure 'Dư nợ NPL' = CALCULATE ( [Dư nợ], dim_dpd_bucket[is_npl] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Danh mục\Rủi ro
+		lineageTag: fe827380-cb4f-43fe-99ad-c960c82e553c
+
+	measure 'PAR30 %' = DIVIDE ( [Dư nợ PAR30], [Dư nợ] )
+		formatString: 0.0%
+		displayFolder: 1. Danh mục\Rủi ro
+		lineageTag: e077e808-4565-450b-93ed-ba47e869c844
+
+	measure 'NPL %' = DIVIDE ( [Dư nợ NPL], [Dư nợ] )
+		formatString: 0.0%
+		displayFolder: 1. Danh mục\Rủi ro
+		lineageTag: 968c5735-0627-433b-8976-fcc7574c4a60
+
+	/// Tỷ trọng dư nợ của nhóm đang xét trên tổng dư nợ (bỏ lọc nhóm nợ, sản phẩm, kênh, chi nhánh).
+	measure 'Tỷ trọng dư nợ' = DIVIDE ( [Dư nợ], CALCULATE ( [Dư nợ], REMOVEFILTERS ( dim_dpd_bucket ), REMOVEFILTERS ( dim_product ), REMOVEFILTERS ( dim_channel ), REMOVEFILTERS ( dim_branch ) ) )
+		formatString: 0.0%
+		displayFolder: 1. Danh mục\Rủi ro
+		lineageTag: 50897523-4207-48f0-9a62-bfa51226985e
+
+	/// Dư nợ tại tháng chốt liền trước tháng chốt cuối trong ngữ cảnh.
+	measure 'Dư nợ tháng trước' =
+			VAR _k = MAX ( fact_loan_month[month_date_key] )
+			VAR _p = CALCULATE ( MAX ( fact_loan_month[month_date_key] ), REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] < _k )
+			RETURN
+			    CALCULATE ( [Dư nợ], REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] = _p )
+		formatString: #,0
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: 8f4fb34e-2752-4077-ae09-efe3c8eb34fb
+
+	measure 'Tăng trưởng dư nợ MoM %' = DIVIDE ( [Dư nợ] - [Dư nợ tháng trước], [Dư nợ tháng trước] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: 71d73bad-e400-4665-ad2a-1ab670e5af2a
+
+	measure 'Dư nợ cùng kỳ năm trước' =
+			VAR _k = MAX ( fact_loan_month[month_date_key] )
+			RETURN
+			    CALCULATE ( [Dư nợ], REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] = _k - 10000 )
+		formatString: #,0
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: 3fdbc585-188a-4e31-b4a9-8dbf94381540
+
+	measure 'Tăng trưởng dư nợ YoY %' = DIVIDE ( [Dư nợ] - [Dư nợ cùng kỳ năm trước], [Dư nợ cùng kỳ năm trước] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: a2e1ae9c-2b9f-4222-9907-a312523cfe43
+
+	measure 'PAR30 % tháng trước' =
+			VAR _k = MAX ( fact_loan_month[month_date_key] )
+			VAR _p = CALCULATE ( MAX ( fact_loan_month[month_date_key] ), REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] < _k )
+			RETURN
+			    CALCULATE ( [PAR30 %], REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] = _p )
+		formatString: 0.00%
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: 967702ea-a13b-4345-8273-ebcd6eeb5e36
+
+	/// Chênh lệch tuyệt đối (điểm %) giữa PAR30 tháng này và tháng trước.
+	measure 'Δ PAR30 so tháng trước' = IF ( NOT ISBLANK ( [PAR30 % tháng trước] ), [PAR30 %] - [PAR30 % tháng trước] )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: aa77cac8-233d-4f31-b3aa-321c6f4f82be
+
+	measure 'NPL % tháng trước' =
+			VAR _k = MAX ( fact_loan_month[month_date_key] )
+			VAR _p = CALCULATE ( MAX ( fact_loan_month[month_date_key] ), REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] < _k )
+			RETURN
+			    CALCULATE ( [NPL %], REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] = _p )
+		formatString: 0.00%
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: c79a92d8-4481-45c4-97ad-19ef3834ee6d
+
+	measure 'Δ NPL so tháng trước' = IF ( NOT ISBLANK ( [NPL % tháng trước] ), [NPL %] - [NPL % tháng trước] )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 1. Danh mục\So sánh
+		lineageTag: a4abca05-d711-43d0-af41-898973c90add
+
+	/// Số HĐ theo ngày giải ngân (quan hệ active fact_loan -> dim_date).
+	measure 'Số HĐ giải ngân' = COUNTROWS ( fact_loan )
+		formatString: #,0
+		displayFolder: 2. Giải ngân
+		lineageTag: 5ab98a3a-aa47-4d4c-b3d5-74d8688912dd
+
+	measure 'Giá trị giải ngân' = SUM ( fact_loan[amount] )
+		formatString: #,0
+		displayFolder: 2. Giải ngân
+		lineageTag: 4c1a05d1-5150-4543-a332-12461ffab95e
+
+	measure 'Khoản vay bình quân' = DIVIDE ( [Giá trị giải ngân], [Số HĐ giải ngân] )
+		formatString: #,0
+		displayFolder: 2. Giải ngân
+		lineageTag: c280da20-e604-469b-ba8b-c89ffaeb54c4
+
+	/// LTV bình quân có trọng số theo số tiền vay: khoản vay lớn ảnh hưởng nhiều hơn.
+	measure 'LTV bình quân gia quyền' = DIVIDE ( SUMX ( fact_loan, fact_loan[amount] * fact_loan[ltv] ), [Giá trị giải ngân] )
+		formatString: 0.0%
+		displayFolder: 2. Giải ngân
+		lineageTag: 6b2e09ab-1571-4e8d-a2fd-11dd0816a08e
+
+	/// Điểm tín dụng thang 0-1 (DECIMAL(6,3) trong warehouse).
+	measure 'Điểm tín dụng bình quân' = AVERAGE ( fact_loan[credit_score] )
+		formatString: 0.000
+		displayFolder: 2. Giải ngân
+		lineageTag: 9794f772-3a0f-4caf-b7d6-ecc5f4bf3cc7
+
+	measure 'Giá trị giải ngân YTD' = TOTALYTD ( [Giá trị giải ngân], dim_date[full_date] )
+		formatString: #,0
+		displayFolder: 2. Giải ngân
+		lineageTag: 02c3916d-5e44-4f17-99be-233da1e32031
+
+	measure 'Số hồ sơ' = COUNTROWS ( fact_application )
+		formatString: #,0
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: e103d986-6be4-42d9-903c-67606640cbe4
+
+	measure 'Hồ sơ đã có quyết định' = SUM ( fact_application[is_decided] )
+		formatString: #,0
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: 809aa358-55e1-4b70-8c31-7cbad3f5d476
+
+	measure 'Hồ sơ được duyệt' = SUM ( fact_application[is_approved] )
+		formatString: #,0
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: 5b1827c6-8fd3-4c84-a553-f3f7c8f47a8b
+
+	measure 'Hồ sơ bị từ chối' = CALCULATE ( COUNTROWS ( fact_application ), fact_application[decision] = "REJECTED" )
+		formatString: #,0
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: c9840026-ef89-443c-8b55-ed4ab15500c6
+
+	measure 'Hồ sơ khách tự hủy' = CALCULATE ( COUNTROWS ( fact_application ), fact_application[decision] = "CANCELLED" )
+		formatString: #,0
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: 5d9330e1-6c41-4366-8060-887fa336a5cc
+
+	/// Duyệt / hồ sơ đã có quyết định. Khách tự hủy không vào mẫu số.
+	measure 'Tỷ lệ duyệt' = DIVIDE ( [Hồ sơ được duyệt], [Hồ sơ đã có quyết định] )
+		formatString: 0.0%
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: 17faed71-2fdd-4638-a984-4c46c7717365
+
+	measure 'Tỷ lệ khách tự hủy' = DIVIDE ( [Hồ sơ khách tự hủy], [Số hồ sơ] )
+		formatString: 0.0%
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: bc8402f7-4593-4dce-b8ce-ed46ed8f6133
+
+	measure 'Số tiền đề nghị vay' = SUM ( fact_application[requested_amount] )
+		formatString: #,0
+		displayFolder: 3. Phễu hồ sơ
+		lineageTag: e77e68aa-fbc7-4376-93c3-7ffcbf47fa75
+
+	/// Tỷ lệ HĐ của lứa từng quá hạn trên 30 ngày tính đến MOB đang xét. Mẫu số = toàn bộ HĐ của lứa. Lứa chưa đủ tuổi trả về trống. Chỉ tính lứa giải ngân từ tháng có snapshot đầu tiên (01/2025), vì lứa cũ hơn không quan sát được MOB đầu (giống SQL Q2).
+	measure 'Vintage bad %' =
+			VAR _n = SELECTEDVALUE ( 'MOB Axis'[MOB] )
+			VAR _firstKey = CALCULATE ( MIN ( fact_loan_month[month_date_key] ), REMOVEFILTERS () )
+			VAR _start = DATE ( INT ( _firstKey / 10000 ), MOD ( INT ( _firstKey / 100 ), 100 ), 1 )
+			VAR _asOf = CALCULATE ( MAX ( fact_loan_month[month_date_key] ), REMOVEFILTERS () )
+			VAR _asOfDate = DATE ( INT ( _asOf / 10000 ), MOD ( INT ( _asOf / 100 ), 100 ), MOD ( _asOf, 100 ) )
+			VAR _obs = CALCULATETABLE ( fact_loan, KEEPFILTERS ( dim_date[full_date] >= _start ) )
+			VAR _lastDisb = MAXX ( _obs, RELATED ( dim_date[full_date] ) )
+			VAR _maxMob = DATEDIFF ( DATE ( YEAR ( _lastDisb ), QUARTER ( _lastDisb ) * 3, 1 ), _asOfDate, MONTH )
+			VAR _loans = COUNTROWS ( _obs )
+			VAR _bad = COUNTROWS ( FILTER ( _obs, NOT ISBLANK ( fact_loan[first_dpd30_mob] ) && fact_loan[first_dpd30_mob] <= _n ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _n ) && _loans > 0 && _maxMob >= _n, DIVIDE ( COALESCE ( _bad, 0 ), _loans ) )
+		formatString: 0.0%
+		displayFolder: 4. Vintage
+		lineageTag: 28f88bcb-a96b-4a1e-aa2d-e3059b1d7e39
+
+	measure 'Số HĐ của lứa' = COUNTROWS ( fact_loan )
+		formatString: #,0
+		displayFolder: 4. Vintage
+		lineageTag: 0f80edcf-9633-420e-928a-1616b39734a5
+
+	/// Tỷ lệ HĐ vỡ nợ ngay kỳ trả đầu tiên (first payment default) trên số HĐ của lứa.
+	measure 'FPD %' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_loan ), fact_loan[is_fpd] = TRUE () ), COUNTROWS ( fact_loan ) )
+		formatString: 0.0%
+		displayFolder: 4. Vintage
+		lineageTag: 77932a03-807c-46ec-8107-d6f12f674caf
+
+	/// Tổng tiền khách trả, đã trừ giao dịch đảo (dòng REVERSAL mang số âm).
+	measure 'Tiền thu ròng' = SUM ( fact_payment[amount] )
+		formatString: #,0
+		displayFolder: 5. Thu tiền
+		lineageTag: 07e6dbc9-2d5d-422a-861d-81cdc82fc0c9
+
+	measure 'Thu gốc' = SUM ( fact_payment[principal] )
+		formatString: #,0
+		displayFolder: 5. Thu tiền
+		lineageTag: 8f6801d3-35c4-4cba-ab76-0035fdafa376
+
+	measure 'Thu lãi phí' = SUM ( fact_payment[fee_interest] )
+		formatString: #,0
+		displayFolder: 5. Thu tiền
+		lineageTag: de6da332-3388-41cb-8be4-6f67be1bbe9a
+
+	measure 'Tỷ trọng thu qua kênh số' = DIVIDE ( CALCULATE ( [Tiền thu ròng], fact_payment[pay_channel] IN { "BANK_TRANSFER", "E_WALLET" } ), [Tiền thu ròng] )
+		formatString: 0.0%
+		displayFolder: 5. Thu tiền
+		lineageTag: 6e06c2ca-c3f5-4f7f-b8ca-5cfbf88dcd6c
+
+	measure 'Số giao dịch bị đảo' = CALCULATE ( COUNTROWS ( fact_payment ), fact_payment[txn_type] = "REVERSAL" )
+		formatString: #,0
+		displayFolder: 5. Thu tiền
+		lineageTag: 02d79452-79cc-4451-8250-e9667d62e6bd
+
+	measure 'Tiền thu ròng YTD' = TOTALYTD ( [Tiền thu ròng], dim_date[full_date] )
+		formatString: #,0
+		displayFolder: 5. Thu tiền
+		lineageTag: bb6ce041-95b2-4fea-b6e5-e81bebeb5af2
+
+	measure 'Số lượt tác nghiệp' = COUNTROWS ( fact_collection_action )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ
+		lineageTag: 80112a49-a54f-42b2-9895-0f24f062c5dc
+
+	measure 'Số HĐ được tác nghiệp' = DISTINCTCOUNT ( fact_collection_action[loan_id] )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ
+		lineageTag: dbbdbbc4-6ab2-4ceb-a78d-6aedd80cad1f
+
+	/// Gặp đúng người (RPC), kể cả khi hứa trả, từ chối hay đã trả.
+	measure 'Lượt liên hệ được' = CALCULATE ( COUNTROWS ( fact_collection_action ), fact_collection_action[result] IN { "RPC", "PTP", "REFUSE", "PAID" } )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ
+		lineageTag: 108dcdfb-7f37-4faa-8135-f439b5145263
+
+	/// Lượt liên hệ được / lượt gọi điện và thực địa (không tính SMS).
+	measure 'Tỷ lệ liên hệ được' = DIVIDE ( [Lượt liên hệ được], CALCULATE ( COUNTROWS ( fact_collection_action ), fact_collection_action[action_channel] IN { "CALL", "FIELD" } ) )
+		formatString: 0.0%
+		displayFolder: 6. Đòi nợ
+		lineageTag: d14ae959-2a01-42b6-9561-50498340e55a
+
+	measure 'Số lượt hứa trả' = CALCULATE ( COUNTROWS ( fact_collection_action ), fact_collection_action[result] = "PTP" )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ
+		lineageTag: e3b67914-bf16-4b7f-a720-781ffa96e05f
+
+	/// Hứa trả (PTP) / lượt liên hệ được.
+	measure 'Tỷ lệ hứa trả' = DIVIDE ( [Số lượt hứa trả], [Lượt liên hệ được] )
+		formatString: 0.0%
+		displayFolder: 6. Đòi nợ
+		lineageTag: a2578479-4e06-4f86-8af8-4a56e98d5256
+
+	measure 'Số tiền hứa trả' = SUM ( fact_collection_action[ptp_amount] )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ
+		lineageTag: e86be710-984c-40e8-9c72-45ea7a5bf45a
+
+	/// Khách được phân vào nhóm nhận SMS. Đo theo nhóm được phân công (intention-to-treat, DECISIONS CMP-03).
+	measure 'Khách nhóm Test' = CALCULATE ( COUNTROWS ( fact_campaign_member ), fact_campaign_member[grp] = "T" )
+		formatString: #,0
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: 62dde44d-ba46-4d35-b7f3-f8f8befd2121
+
+	/// Khách được phân vào nhóm không gửi SMS (intention-to-treat).
+	measure 'Khách nhóm Control' = CALCULATE ( COUNTROWS ( fact_campaign_member ), fact_campaign_member[grp] = "C" )
+		formatString: #,0
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: 6ef1e643-3a31-40b3-ae2d-6084db469f39
+
+	measure 'Chuyển đổi 60 ngày - Test' = DIVIDE ( CALCULATE ( SUM ( fact_campaign_member[converted_60d] ), fact_campaign_member[grp] = "T" ), [Khách nhóm Test] )
+		formatString: 0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: b825cbf3-22b6-4db7-b95c-2b9eedb5f1de
+
+	measure 'Chuyển đổi 60 ngày - Control' = DIVIDE ( CALCULATE ( SUM ( fact_campaign_member[converted_60d] ), fact_campaign_member[grp] = "C" ), [Khách nhóm Control] )
+		formatString: 0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: cc27ee06-4b97-4417-9838-1968e1e5ec52
+
+	/// Chuyển đổi Test trừ Control: phần chuyển đổi tăng thêm nhờ SMS.
+	measure 'Uplift (điểm %)' = IF ( [Khách nhóm Test] > 0 && [Khách nhóm Control] > 0, [Chuyển đổi 60 ngày - Test] - [Chuyển đổi 60 ngày - Control] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: da9bdf52-fac8-4409-ad03-def67f0dfc89
+
+	measure 'Uplift tương đối %' = DIVIDE ( [Uplift (điểm %)], [Chuyển đổi 60 ngày - Control] )
+		formatString: +0%;-0%;0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: f7ac1dec-757e-4516-95a7-05707878c431
+
+	/// Ước tính = uplift x số khách nhóm Test.
+	measure 'Khách vay thêm nhờ SMS' = [Uplift (điểm %)] * [Khách nhóm Test]
+		formatString: #,0
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: afa49efb-d485-435b-b6ed-540bf71db1e2
+
+	measure 'Tỷ lệ gửi SMS thành công' = DIVIDE ( CALCULATE ( SUM ( fact_campaign_member[sms_delivered] ), fact_campaign_member[grp] = "T" ), [Khách nhóm Test] )
+		formatString: 0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: 8e84c271-430d-4dc9-83a4-520c81ef5e40
+
+	/// Khách nhóm Control nhưng vẫn nhận được SMS. Giữ trong phân tích chính (ITT), bỏ ra ở phân tích nhạy.
+	measure 'Số khách bị nhiễm' = CALCULATE ( COUNTROWS ( fact_campaign_member ), fact_campaign_member[is_contaminated] = 1 )
+		formatString: #,0
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: c24c6e70-d10b-4bf7-b929-3ce1b42a8c5b
+
+	/// Dòng chữ hiển thị ngày chốt mới nhất của toàn danh mục.
+	measure 'Ngày chốt số liệu' =
+			VAR _k = CALCULATE ( MAX ( fact_loan_month[month_date_key] ), REMOVEFILTERS () )
+			RETURN
+			    "Số liệu chốt ngày " & FORMAT ( DATE ( INT ( _k / 10000 ), MOD ( INT ( _k / 100 ), 100 ), MOD ( _k, 100 ) ), "dd/mm/yyyy" )
+		displayFolder: 0. Nhãn
+		lineageTag: fe3ffab2-0b3d-4b89-b1f5-91a03ea2c8e0
+
+	/// Câu kết luận động cho tiêu đề trang.
+	measure 'Nhận xét PAR30' =
+			VAR _d = [Δ PAR30 so tháng trước]
+			RETURN
+			    "PAR30 " & FORMAT ( [PAR30 %], "0.0%", "vi-VN" )
+			        & IF ( ISBLANK ( _d ), "", IF ( _d >= 0, ", tăng ", ", giảm " ) & FORMAT ( ABS ( _d ) * 100, "0.00", "vi-VN" ) & " điểm % so với tháng trước" )
+		displayFolder: 0. Nhãn
+		lineageTag: c913167e-e951-42c6-8ca5-d65eba31035b
+
+	/// Bỏ các lượt tác động trong 30 ngày sau khi khách đã trả (is_after_paid, DECISIONS COL-03): không tính phí agency.
+	measure 'Lượt tác nghiệp tính phí' = CALCULATE ( COUNTROWS ( fact_collection_action ), fact_collection_action[is_after_paid] = FALSE () )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ
+		lineageTag: cc39e2ac-39ab-4245-8e2b-6850763f9fd9
+
+	/// Lượt tác động khi khách đã trả rồi / tổng lượt: đo độ trễ cập nhật dữ liệu cho agency.
+	measure 'Tỷ lệ tác nghiệp thừa' = DIVIDE ( [Số lượt tác nghiệp] - [Lượt tác nghiệp tính phí], [Số lượt tác nghiệp] )
+		formatString: 0.00%
+		displayFolder: 6. Đòi nợ
+		lineageTag: f7de1bd4-0b20-4fbf-ae22-189fa925fe6d
+
+	/// Nếu cận dưới < 0 thì chưa đủ bằng chứng SMS có tác dụng, dù uplift dương.
+	measure 'Uplift - cận dưới 95%' =
+			VAR _pt = [Chuyển đổi 60 ngày - Test]
+			VAR _pc = [Chuyển đổi 60 ngày - Control]
+			VAR _se = SQRT ( DIVIDE ( _pt * ( 1 - _pt ), [Khách nhóm Test] ) + DIVIDE ( _pc * ( 1 - _pc ), [Khách nhóm Control] ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [Uplift (điểm %)] ), [Uplift (điểm %)] - 1.96 * _se )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: 2e8d71cc-2567-4260-996f-3ce2ee085d44
+
+	measure 'Uplift - cận trên 95%' =
+			VAR _pt = [Chuyển đổi 60 ngày - Test]
+			VAR _pc = [Chuyển đổi 60 ngày - Control]
+			VAR _se = SQRT ( DIVIDE ( _pt * ( 1 - _pt ), [Khách nhóm Test] ) + DIVIDE ( _pc * ( 1 - _pc ), [Khách nhóm Control] ) )
+			RETURN
+			    IF ( NOT ISBLANK ( [Uplift (điểm %)] ), [Uplift (điểm %)] + 1.96 * _se )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: 00ecc906-533a-4d91-91f5-2e6a96503f65
+
+	/// Chạy lại uplift sau khi bỏ khách bị nhiễm, để xem kết luận có đổi không.
+	measure 'Uplift bỏ khách nhiễm (phân tích nhạy)' = CALCULATE ( [Uplift (điểm %)], fact_campaign_member[is_contaminated] = 0 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7. Chiến dịch SMS
+		lineageTag: 48ae5f84-8119-4377-a66c-44572467e593
+
+	/// Số lần chuyển trạng thái: mỗi HĐ có mặt cuối tháng trước = 1 dòng.
+	measure 'Số HĐ đầu kỳ (roll)' = COUNTROWS ( fact_dpd_transition )
+		formatString: #,0
+		displayFolder: 8. Roll rate
+		lineageTag: 0d43b98f-9b17-47f4-a6f7-c377c76d49c1
+
+	measure 'Dư nợ đầu kỳ (roll)' = SUM ( fact_dpd_transition[os_from] )
+		formatString: #,0
+		displayFolder: 8. Roll rate
+		lineageTag: 180b97cf-5421-4baf-aed5-96c56addf171
+
+	/// Dùng trong ma trận: dòng = Trạng thái đầu kỳ, cột = Trạng thái cuối kỳ. Mỗi dòng cộng 100%.
+	measure 'Roll rate % (theo HĐ)' =
+			DIVIDE (
+			    COUNTROWS ( fact_dpd_transition ),
+			    CALCULATE ( COUNTROWS ( fact_dpd_transition ), REMOVEFILTERS ( dim_roll_to ) )
+			)
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: 734db4a0-4cf6-4793-b417-954eefde814a
+
+	/// Như Roll rate % (theo HĐ) nhưng trọng số là dư nợ đầu kỳ.
+	measure 'Roll rate % (theo dư nợ)' =
+			DIVIDE (
+			    SUM ( fact_dpd_transition[os_from] ),
+			    CALCULATE ( SUM ( fact_dpd_transition[os_from] ), REMOVEFILTERS ( dim_roll_to ) )
+			)
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: d51065c3-b24e-4f12-8c9e-aabb817c2dcf
+
+	/// Tỷ lệ HĐ DPD 1-30 cuối tháng trước rơi xuống DPD 31-60 cuối tháng này.
+	measure 'Roll 1-30 → 31-60 %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] = 1 ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] = 2 ) ), COUNTROWS ( _base ) )
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: cda29bb0-62d7-4092-8c94-fd12ce960407
+
+	measure 'Roll 31-60 → 61-90 %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] = 2 ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] = 3 ) ), COUNTROWS ( _base ) )
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: b8eee5ec-fa26-496a-9f00-5fa53a9f43b7
+
+	measure 'Roll 61-90 → >90 %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] = 3 ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] = 4 ) ), COUNTROWS ( _base ) )
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: 881bad6a-b29f-42b7-82c3-9166342e7672
+
+	measure 'Roll >90 → Xóa nợ %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] = 4 ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] IN { 5, 6 } ) ), COUNTROWS ( _base ) )
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: 5c1feab5-593b-4c2c-bb37-b54fec6c96b8
+
+	/// Tỷ lệ HĐ đang trong hạn rơi vào quá hạn (DPD ≥ 1 hoặc xóa nợ) sau một tháng: cửa vào của nợ xấu.
+	measure 'Roll trong hạn → quá hạn %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] = 0 ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] IN { 1, 2, 3, 4, 5, 6 } ) ), COUNTROWS ( _base ) )
+		formatString: 0.00%
+		displayFolder: 8. Roll rate
+		lineageTag: 889564b3-73cb-401e-82bc-d50f126ab5c7
+
+	/// HĐ đang quá hạn (DPD 1 đến >90) quay về trong hạn sau một tháng.
+	measure 'Cure rate %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] IN { 1, 2, 3, 4 } ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] = 0 ) ), COUNTROWS ( _base ) )
+		formatString: 0.0%
+		displayFolder: 8. Roll rate
+		lineageTag: b37bb1ce-64a2-47fa-af6e-f31e92942a9c
+
+	/// HĐ đang vay biến mất khỏi loan tape mà không có ngày tất toán (RR-01). Chỉ số chất lượng dữ liệu.
+	measure 'Tỷ lệ rời tape %' =
+			VAR _base = CALCULATETABLE ( fact_dpd_transition, KEEPFILTERS ( fact_dpd_transition[from_state_key] IN { 0, 1, 2, 3, 4 } ) )
+			RETURN DIVIDE ( COUNTROWS ( FILTER ( _base, fact_dpd_transition[to_state_key] = 8 ) ), COUNTROWS ( _base ) )
+		formatString: 0.00%
+		displayFolder: 8. Roll rate
+		lineageTag: f4bed24c-93bc-4c27-8100-86901cb54a37
+
+	measure 'Số HĐ xóa nợ' = COUNTROWS ( fact_collateral_recovery )
+		formatString: #,0
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 7202866d-99f1-4079-9d7a-daa812669edb
+
+	measure 'Dư nợ tại ngày xóa nợ' = SUM ( fact_collateral_recovery[os_at_write_off] )
+		formatString: #,0
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 029a4537-5c8e-4d21-847e-dfeb00cd40bb
+
+	/// Tiền bán tài sản trừ chi phí thanh lý, lọc theo ngày xóa nợ.
+	measure 'Tiền bán tài sản ròng' = SUM ( fact_collateral_recovery[net_sale_value] )
+		formatString: #,0
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: d559941b-bec9-4452-93a0-c8a71a35ccc8
+
+	/// Cùng số tiền nhưng đặt vào tháng bán tài sản (quan hệ ngày thanh lý đang inactive).
+	measure 'Tiền bán tài sản ròng (theo ngày bán)' =
+			CALCULATE (
+			    SUM ( fact_collateral_recovery[net_sale_value] ),
+			    USERELATIONSHIP ( fact_collateral_recovery[liquidation_date_key], dim_date[date_key] )
+			)
+		formatString: #,0
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: db8dc2f2-aa52-480a-bbf7-96bf759c7e47
+
+	/// Chỉ các HĐ đã bán được tài sản: tiền bán ròng / dư nợ tại ngày xóa nợ.
+	measure 'Tỷ lệ thu hồi khi bán %' =
+			CALCULATE (
+			    DIVIDE ( SUM ( fact_collateral_recovery[net_sale_value] ), SUM ( fact_collateral_recovery[os_at_write_off] ) ),
+			    KEEPFILTERS ( fact_collateral_recovery[recovery_status] = "SOLD" )
+			)
+		formatString: 0.0%
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 6d6482d8-3806-40be-90ab-5fe2ed6c5b67
+
+	/// Trên các HĐ đã có kết quả (đã bán + mất tài sản), bỏ HĐ đang chờ bán. Gồm cả tiền khách tự trả sau xóa nợ.
+	measure 'Tỷ lệ thu hồi %' =
+			CALCULATE (
+			    DIVIDE (
+			        SUM ( fact_collateral_recovery[net_sale_value] ) + SUM ( fact_collateral_recovery[cash_after_write_off] ),
+			        SUM ( fact_collateral_recovery[os_at_write_off] )
+			    ),
+			    KEEPFILTERS ( fact_collateral_recovery[recovery_status] IN { "SOLD", "LOST" } )
+			)
+		formatString: 0.0%
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: bc500188-1f7f-45a5-8512-0bb1a5840f3b
+
+	/// Loss given default = 1 - Tỷ lệ thu hồi %.
+	measure 'LGD %' = VAR _r = [Tỷ lệ thu hồi %] RETURN IF ( NOT ISBLANK ( _r ), 1 - _r )
+		formatString: 0.0%
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 63f12694-90d0-4538-8180-dc99d8eed18f
+
+	/// HĐ không thu hồi được tài sản / HĐ đã có kết quả.
+	measure 'Tỷ lệ mất tài sản %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( fact_collateral_recovery ), KEEPFILTERS ( fact_collateral_recovery[recovery_status] = "LOST" ) ),
+			    CALCULATE ( COUNTROWS ( fact_collateral_recovery ), KEEPFILTERS ( fact_collateral_recovery[recovery_status] IN { "SOLD", "LOST" } ) )
+			)
+		formatString: 0.0%
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 5cebd1b1-f852-4e28-afc4-83b5c2b41194
+
+	measure 'Số ngày thanh lý bình quân' = AVERAGE ( fact_collateral_recovery[days_to_liquidate] )
+		formatString: 0
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 68d430b2-0684-41fb-bdcc-f3c3cb79d525
+
+	measure 'HĐ chờ thanh lý' = CALCULATE ( COUNTROWS ( fact_collateral_recovery ), KEEPFILTERS ( fact_collateral_recovery[recovery_status] = "PENDING" ) )
+		formatString: #,0
+		displayFolder: 9. Thu hồi tài sản
+		lineageTag: 03e21cf6-36b0-484b-b46f-f98732f3c161
+
+	measure 'Tiền phí agency' = SUM ( fact_agency_case[agency_fee] )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ\Chi phí agency
+		lineageTag: 6e07308e-60da-4ca5-bef6-294b9c546f52
+
+	/// Thanh toán trong khoảng [tác nghiệp đầu, tác nghiệp cuối + 3 ngày] (AGC-01).
+	measure 'Tiền thu qua agency' = SUM ( fact_agency_case[collected] )
+		formatString: #,0
+		displayFolder: 6. Đòi nợ\Chi phí agency
+		lineageTag: b03209b0-b1b4-4bad-b53c-4a907c778e2d
+
+	/// Phí agency / tiền thu qua agency (đồng phí cho mỗi đồng thu về).
+	measure 'Chi phí trên mỗi đồng thu' = DIVIDE ( [Tiền phí agency], [Tiền thu qua agency] )
+		formatString: 0.00
+		displayFolder: 6. Đòi nợ\Chi phí agency
+		lineageTag: 8e231a7a-1f64-4a1a-bf4e-8d0fc12c0a3b
+
+	measure 'Tỷ lệ ca thu được tiền' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( fact_agency_case ), KEEPFILTERS ( fact_agency_case[is_paid] = TRUE () ) ),
+			    COUNTROWS ( fact_agency_case )
+			)
+		formatString: 0.0%
+		displayFolder: 6. Đòi nợ\Chi phí agency
+		lineageTag: e11aedb8-3778-48ef-afba-b02f373d4af7
+
+	measure 'Số tháng có dư nợ' = COUNTROWS ( FILTER ( VALUES ( dim_date[month_label] ), NOT ISBLANK ( [Dư nợ] ) ) )
+		formatString: 0
+		displayFolder: 10. Lợi suất
+		lineageTag: 906a7ffd-05cb-47ca-b985-099b3ee4f8ef
+
+	/// Trung bình dư nợ cuối tháng của các tháng trong bộ lọc (dư nợ không cộng qua tháng).
+	measure 'Dư nợ bình quân kỳ' = AVERAGEX ( VALUES ( dim_date[month_label] ), [Dư nợ] )
+		formatString: #,0
+		displayFolder: 10. Lợi suất
+		lineageTag: 9afac813-11b0-4a35-b1ba-16fe4d1b864b
+
+	/// Thu lãi phí năm hóa / dư nợ bình quân. Chưa trừ chi phí vốn và chi phí vận hành (không có trong dữ liệu).
+	measure 'Lợi suất danh mục %' =
+			VAR _m = [Số tháng có dư nợ]
+			RETURN DIVIDE ( [Thu lãi phí] * 12, [Dư nợ bình quân kỳ] * _m )
+		formatString: 0.0%
+		displayFolder: 10. Lợi suất
+		lineageTag: 6877f5b7-1e26-40da-9430-007475015b33
+
+	/// Dư nợ bị xóa trong kỳ (theo ngày xóa nợ) trừ tiền bán tài sản ròng thu về trong kỳ (theo ngày bán) và tiền khách trả sau xóa nợ.
+	measure 'Tổn thất tín dụng ròng' = [Dư nợ tại ngày xóa nợ] - [Tiền bán tài sản ròng (theo ngày bán)] - SUM ( fact_collateral_recovery[cash_after_write_off] )
+		formatString: #,0
+		displayFolder: 10. Lợi suất
+		lineageTag: 4df0538a-36e6-4813-975b-9c004fe93a39
+
+	/// Tổn thất tín dụng ròng năm hóa / dư nợ bình quân (net credit loss rate, xấp xỉ cost of risk).
+	measure 'Tỷ lệ tổn thất ròng %' =
+			VAR _m = [Số tháng có dư nợ]
+			RETURN DIVIDE ( [Tổn thất tín dụng ròng] * 12, [Dư nợ bình quân kỳ] * _m )
+		formatString: 0.0%
+		displayFolder: 10. Lợi suất
+		lineageTag: b37bb955-3000-492f-a1b4-bd5547ac5d48
+
+	/// Lợi suất danh mục trừ tỷ lệ tổn thất ròng. Chưa trừ chi phí vốn, chi phí vận hành, dự phòng.
+	measure 'Lợi suất sau rủi ro %' = [Lợi suất danh mục %] - [Tỷ lệ tổn thất ròng %]
+		formatString: 0.0%
+		displayFolder: 10. Lợi suất
+		lineageTag: 359fae2f-3b97-4b41-a8f4-3b2e1bc09251
+
+	measure 'Số hồ sơ (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Số hồ sơ], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 70fcbd21-1587-4002-80d8-983963fc0234
+
+	measure 'Hồ sơ đã có quyết định (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Hồ sơ đã có quyết định], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 12d46a7e-51b7-4a9c-b1b5-d9d60a6db330
+
+	measure 'Hồ sơ được duyệt (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Hồ sơ được duyệt], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 8109b5bf-dc69-4357-bfeb-0a8d304aecdc
+
+	measure 'Hồ sơ bị từ chối (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Hồ sơ bị từ chối], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 0bc43a31-97f6-42fc-a46c-b99fc260ac6f
+
+	measure 'Hồ sơ khách tự hủy (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Hồ sơ khách tự hủy], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 787883d7-ca5b-4e4a-8bb6-229b50973ab7
+
+	measure 'Tỷ lệ duyệt (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Tỷ lệ duyệt], dim_date[year] = _y )
+		formatString: 0.0%
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 598f7b21-ae2b-4b0e-8397-47de5f55cd48
+
+	measure 'Giá trị giải ngân (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Giá trị giải ngân], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 62f8ace2-306d-4b09-b5b9-548f70c742e8
+
+	measure 'Số HĐ giải ngân (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Số HĐ giải ngân], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 29eb1c3e-e29b-46df-8c84-4c8c5ec61ba9
+
+	measure 'Khoản vay bình quân (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Khoản vay bình quân], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: b09bea8e-ffa8-4e13-9464-afad85af1e0b
+
+	measure 'LTV bình quân gia quyền (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [LTV bình quân gia quyền], dim_date[year] = _y )
+		formatString: 0.0%
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: fbb4db9e-4022-4893-939e-0cb5f86302ae
+
+	measure 'Điểm tín dụng bình quân (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Điểm tín dụng bình quân], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: ada20ce7-f183-42e2-a9e7-d6b26cc8cc07
+
+	measure 'Tiền thu ròng (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Tiền thu ròng], dim_date[year] = _y )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: c049def1-d1a5-4b58-8191-fd4a92378c63
+
+	measure 'FPD % (năm)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [FPD %], dim_date[year] = _y )
+		formatString: 0.0%
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: 4e3cbe98-795b-4d51-b67f-58ba0007815a
+
+	measure 'Tỷ lệ duyệt (năm trước)' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Tỷ lệ duyệt], dim_date[year] = _y - 1 )
+		formatString: 0.0%
+		displayFolder: 11. Dashboard\Theo năm
+		lineageTag: d61b4f3a-a8b0-4ce8-a56e-34df2b5c53d2
+
+	measure 'Dư nợ (tỷ)' = DIVIDE ( [Dư nợ], 1e9 )
+		formatString: 0.0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: b0bd33fb-efd8-44f8-88b3-7956b97c9a62
+
+	measure 'Tiền thu ròng (tỷ)' = DIVIDE ( [Tiền thu ròng], 1e9 )
+		formatString: 0.0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: 33d4442e-e110-40af-856c-aaf0a404a26b
+
+	measure 'Giá trị giải ngân (tỷ)' = DIVIDE ( [Giá trị giải ngân], 1e9 )
+		formatString: 0.0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: 2c2f8168-3d3f-48a5-b434-84729fa778ed
+
+	measure 'HĐ mất tài sản' = CALCULATE ( COUNTROWS ( fact_collateral_recovery ), KEEPFILTERS ( fact_collateral_recovery[recovery_status] = "LOST" ) )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: 7b063aa0-39cf-41c1-9c0b-e04d724bd4f8
+
+	measure 'Khách vay lại - Test' = CALCULATE ( SUM ( fact_campaign_member[converted_60d] ), KEEPFILTERS ( fact_campaign_member[grp] = "T" ) )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: 3a0d6dca-0bfb-4e42-96dc-a5c7d43dca85
+
+	measure 'Khách vay lại - Control' = CALCULATE ( SUM ( fact_campaign_member[converted_60d] ), KEEPFILTERS ( fact_campaign_member[grp] = "C" ) )
+		formatString: #,0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: 5fa2c3d9-dceb-4891-8677-0f0dd1871eb3
+
+	measure 'V · Dư nợ' = FORMAT ( [Dư nợ] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 1a9526be-08d3-4b5b-baee-612d6a291b5d
+
+	measure 'D · Dư nợ' =
+			VAR _y = [Tăng trưởng dư nợ YoY %]
+			VAR _m = [Tăng trưởng dư nợ MoM %]
+			RETURN
+			    IF ( _y >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _y ), "0.0%", "vi-VN" ) & " so cùng kỳ · "
+			    & IF ( _m >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _m ), "0.0%", "vi-VN" ) & " MoM"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 9e0b4348-b1f1-441b-80b1-875a4c8b04a4
+
+	measure 'C · Dư nợ' = IF ( [Tăng trưởng dư nợ YoY %] >= 0, "#0F766E", "#B91C1C" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 248a9497-3337-4e85-830d-9c85dc4c266a
+
+	measure 'V · Số HĐ' = FORMAT ( [Số HĐ đang vay], "#,0", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 91e572f8-4a0e-4ed0-9758-a3ef08aa8610
+
+	measure 'D · Số HĐ' = "Bình quân " & FORMAT ( [Dư nợ bình quân / HĐ] / 1e6, "0.0", "vi-VN" ) & " triệu / HĐ"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 8cc8211d-c49e-4ff6-a399-1caf2e84b64f
+
+	measure 'V · PAR30' = FORMAT ( [PAR30 %], "0.00%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 64e1b400-984b-48e1-8168-b15933c070ad
+
+	measure 'D · PAR30' =
+			VAR _d = [Δ PAR30 so tháng trước]
+			RETURN IF ( _d > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ) * 100, "0.00", "vi-VN" ) & " điểm % so tháng trước"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 854eaa48-3390-4f45-9f06-70cc1afb1b28
+
+	measure 'C · PAR30' = IF ( [Δ PAR30 so tháng trước] > 0, "#B91C1C", "#0F766E" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: ee6915b7-cd79-44fa-84ba-beb3077c67b5
+
+	measure 'D · Đỉnh PAR30' =
+			VAR _t = ADDCOLUMNS ( VALUES ( dim_date[month_label] ), "@v", [PAR30 %] )
+			VAR _mx = MAXX ( _t, [@v] )
+			VAR _mo = MAXX ( FILTER ( _t, [@v] = _mx ), dim_date[month_label] )
+			RETURN "Đỉnh " & FORMAT ( _mx, "0.0%", "vi-VN" ) & " vào " & RIGHT ( _mo, 2 ) & "/" & LEFT ( _mo, 4 )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 9450c860-7784-4021-a35c-b0b898fbd210
+
+	measure 'V · NPL' = FORMAT ( [NPL %], "0.00%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 5b7ee608-7561-45b0-9fb4-48e6a2201e62
+
+	measure 'D · NPL' =
+			VAR _d = [Δ NPL so tháng trước]
+			RETURN IF ( _d > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ) * 100, "0.00", "vi-VN" ) & " điểm % so tháng trước"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: f1b5358c-eab5-4e99-8668-c36eb1b67346
+
+	measure 'C · NPL' = IF ( [Δ NPL so tháng trước] > 0, "#B91C1C", "#0F766E" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: ba2c0c79-91b5-40ac-ba8e-0e8f281ec59e
+
+	measure 'D · Đỉnh NPL' =
+			VAR _t = ADDCOLUMNS ( VALUES ( dim_date[month_label] ), "@v", [NPL %] )
+			VAR _mx = MAXX ( _t, [@v] )
+			VAR _mo = MAXX ( FILTER ( _t, [@v] = _mx ), dim_date[month_label] )
+			RETURN "Đỉnh " & FORMAT ( _mx, "0.0%", "vi-VN" ) & " vào " & RIGHT ( _mo, 2 ) & "/" & LEFT ( _mo, 4 )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 836c2256-631a-4928-b8a4-fa88ec4703ab
+
+	measure 'V · Δ PAR30' = FORMAT ( [Δ PAR30 so tháng trước] * 100, "+0.00;−0.00", "vi-VN" ) & " đ.%"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 8f38dfbe-6400-4bb1-98e4-bee7f90cd83c
+
+	measure 'C · Δ PAR30' = IF ( [Δ PAR30 so tháng trước] > 0, "#B91C1C", "#0F766E" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: e84d574e-b319-4d96-b19c-fca9227024e6
+
+	measure 'V · Lợi suất sau rủi ro' = FORMAT ( [Lợi suất sau rủi ro %], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 630d9b6b-a3b2-4250-9a86-11bfea7da7af
+
+	measure 'D · Lợi suất sau rủi ro' = "Lợi suất " & FORMAT ( [Lợi suất danh mục %], "0.0%", "vi-VN" ) & " − tổn thất ròng " & FORMAT ( [Tỷ lệ tổn thất ròng %], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 0926c136-8379-4468-86e0-d552806e2fd5
+
+	measure 'V · Số hồ sơ' = FORMAT ( [Số hồ sơ (năm)], "#,0", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: ae22f0e5-2789-4c70-a502-fa6bc29ea853
+
+	measure 'D · Số hồ sơ' = FORMAT ( [Hồ sơ khách tự hủy (năm)], "#,0", "vi-VN" ) & " khách tự hủy (" & FORMAT ( DIVIDE ( [Hồ sơ khách tự hủy (năm)], [Số hồ sơ (năm)] ), "0.0%", "vi-VN" ) & ")"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d30af5ca-0afd-4a21-bffd-fdee26bd73a2
+
+	measure 'V · Tỷ lệ duyệt' = FORMAT ( [Tỷ lệ duyệt (năm)], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d1633b26-49e0-4772-b646-80ab205af484
+
+	measure 'D · Tỷ lệ duyệt' =
+			VAR _d = [Tỷ lệ duyệt (năm)] - [Tỷ lệ duyệt (năm trước)]
+			RETURN IF ( ISBLANK ( [Tỷ lệ duyệt (năm trước)] ), "Chưa có năm trước", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ) * 100, "0.0", "vi-VN" ) & " điểm % so với năm trước" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: e8859f19-2679-4919-b024-2da0c482a707
+
+	measure 'C · Tỷ lệ duyệt' = IF ( [Tỷ lệ duyệt (năm)] >= [Tỷ lệ duyệt (năm trước)], "#0F766E", "#B91C1C" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 4c691e11-c72c-4741-bb97-87502ab5cf13
+
+	measure 'V · Giải ngân' = FORMAT ( [Giá trị giải ngân (năm)] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 0f7222db-c7c2-4035-891c-dddb44625f35
+
+	measure 'D · Giải ngân' = FORMAT ( [Số HĐ giải ngân (năm)], "#,0", "vi-VN" ) & " hợp đồng"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 52a1adcd-9d37-426e-891b-f8ada7ae130d
+
+	measure 'V · Khoản vay BQ' = FORMAT ( [Khoản vay bình quân (năm)] / 1e6, "0.0", "vi-VN" ) & " tr"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 44852da2-7f4c-420c-bc6a-0ca80f3d04c4
+
+	measure 'D · Khoản vay BQ' = "Điểm tín dụng BQ " & FORMAT ( [Điểm tín dụng bình quân (năm)], "0.000", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: f0ec0a09-e580-4b41-8d68-8f39ea28da86
+
+	measure 'V · LTV' = FORMAT ( [LTV bình quân gia quyền (năm)], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 575c83b0-574c-4172-92b2-82c6c7610dd2
+
+	measure 'V · FPD' = FORMAT ( [FPD % (năm)], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: ec8a8ff0-10eb-4c16-9057-d640afb8bb09
+
+	measure 'Vintage MOB6 lứa mới nhất' =
+			VAR _t = ADDCOLUMNS ( VALUES ( fact_loan[cohort_quarter] ), "@v", CALCULATE ( [Vintage bad %], 'MOB Axis'[MOB] = 6 ) )
+			VAR _c = MAXX ( FILTER ( _t, NOT ISBLANK ( [@v] ) ), fact_loan[cohort_quarter] )
+			RETURN MAXX ( FILTER ( _t, fact_loan[cohort_quarter] = _c ), [@v] )
+		formatString: 0.0%
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: df2b4467-0797-478a-afd0-5255d89fddcd
+
+	measure 'V · Vintage MOB6' = FORMAT ( [Vintage MOB6 lứa mới nhất], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 708152c3-d319-4265-8b8b-c91cd1e9cc8c
+
+	measure 'D · Vintage MOB6' =
+			VAR _t = ADDCOLUMNS ( VALUES ( fact_loan[cohort_quarter] ), "@v", CALCULATE ( [Vintage bad %], 'MOB Axis'[MOB] = 6 ) )
+			RETURN "Lứa " & MAXX ( FILTER ( _t, NOT ISBLANK ( [@v] ) ), fact_loan[cohort_quarter] ) & " · lứa mới nhất đủ 6 tháng"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 6310c85d-c37a-43c6-819c-a87c39e3784c
+
+	measure 'V · Roll 1-30' = FORMAT ( [Roll 1-30 → 31-60 %], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: ae64ee39-4aee-423f-931b-b41af2a82a7b
+
+	measure 'D · Roll 1-30' =
+			VAR _k = MAX ( fact_dpd_transition[month_date_key] )
+			RETURN "Tháng gần nhất: " & FORMAT ( CALCULATE ( [Roll 1-30 → 31-60 %], fact_dpd_transition[month_date_key] = _k ), "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d7ee8fb5-1ddc-405c-92ba-f244fda74580
+
+	measure 'V · Cure' = FORMAT ( [Cure rate %], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 91a5772a-3bf5-4fda-91e8-dc983b0335ff
+
+	measure 'D · Cure' =
+			VAR _k = MAX ( fact_dpd_transition[month_date_key] )
+			RETURN "Tháng gần nhất: " & FORMAT ( CALCULATE ( [Cure rate %], fact_dpd_transition[month_date_key] = _k ), "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 887c8890-7582-4243-85a2-50336561fe18
+
+	measure 'V · Thu hồi' = FORMAT ( [Tỷ lệ thu hồi %], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: ba4e6055-53df-47da-ad04-7c36bffb69a0
+
+	measure 'D · Thu hồi' = FORMAT ( [Tỷ lệ thu hồi khi bán %], "0.0%", "vi-VN" ) & " với ca đã bán được tài sản"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: c8a04442-9b84-4d45-8006-0561d6b03475
+
+	measure 'V · LGD' = FORMAT ( [LGD %], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 0212d49d-7bf1-455b-a500-7822249db476
+
+	measure 'D · LGD' = FORMAT ( [HĐ mất tài sản], "#,0", "vi-VN" ) & " ca không thu hồi được tài sản"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d9cb9148-43dd-45eb-b4a3-4fc1f2491b4e
+
+	measure 'V · Tiền thu' = FORMAT ( [Tiền thu ròng (năm)] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d8ff6cbb-ad57-4a8e-a259-192a5c71ab2c
+
+	measure 'V · Kênh số' = FORMAT ( [Tỷ trọng thu qua kênh số], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: fdb9a41d-7921-497f-8a08-3e88b3e843d0
+
+	measure 'V · Liên hệ' = FORMAT ( [Tỷ lệ liên hệ được], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 7c291592-e7f3-40ad-ba66-aaeaa551e5e4
+
+	measure 'V · Hứa trả' = FORMAT ( [Tỷ lệ hứa trả], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 97be3376-e555-4cc4-b4a9-603580b134c6
+
+	measure 'V · Chi phí / đồng' = FORMAT ( [Chi phí trên mỗi đồng thu], "0.00", "vi-VN" ) & " đ"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 8c5e038e-ce5b-4fca-85fd-c3502e702abe
+
+	measure 'V · Nhóm Test' = FORMAT ( [Khách nhóm Test], "#,0", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d6476f8f-c0dc-468f-9d8c-346e99cfc07d
+
+	measure 'V · Nhóm Control' = FORMAT ( [Khách nhóm Control], "#,0", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 90efb243-985e-40dd-9824-2611c27e2545
+
+	measure 'D · Nhóm Control' = "Chỉ " & FORMAT ( DIVIDE ( [Khách nhóm Control], [Khách nhóm Test] + [Khách nhóm Control] ), "0%", "vi-VN" ) & " mẫu, quá nhỏ"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 11aa65f5-1dc3-437a-80e8-a734c5d9207b
+
+	measure 'V · Vay lại Test' = FORMAT ( [Chuyển đổi 60 ngày - Test], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: bad5fa24-c225-4627-9d9e-cf926e4d2802
+
+	measure 'D · Vay lại Test' = FORMAT ( [Khách vay lại - Test], "#,0", "vi-VN" ) & " khách"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: e95ea334-b7b2-4671-baff-36cc5e370eb0
+
+	measure 'V · Vay lại Control' = FORMAT ( [Chuyển đổi 60 ngày - Control], "0.0%", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 09d395f3-b79b-415e-8ede-ab7a6d0cc6cd
+
+	measure 'D · Vay lại Control' = FORMAT ( [Khách vay lại - Control], "#,0", "vi-VN" ) & " khách"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 026e9a8e-5f9d-40c2-b10f-38664dc76696
+
+	measure 'V · Uplift' = FORMAT ( [Uplift (điểm %)] * 100, "+0.0;−0.0", "vi-VN" ) & " đ.%"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: d930793a-b0fd-4f94-834d-88646f4c15bb
+
+	measure 'D · Uplift' = "CI 95%: " & FORMAT ( [Uplift - cận dưới 95%] * 100, "+0.0;−0.0", "vi-VN" ) & " đến " & FORMAT ( [Uplift - cận trên 95%] * 100, "+0.0;−0.0", "vi-VN" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 9525dbe1-0704-4bbe-984a-86a578b5153b
+
+	measure 'Hồ sơ theo bước phễu (năm)' =
+			SWITCH (
+			    SELECTEDVALUE ( 'Bước phễu'[Thứ tự] ),
+			    1, [Số hồ sơ (năm)],
+			    2, [Hồ sơ đã có quyết định (năm)],
+			    3, [Hồ sơ được duyệt (năm)]
+			)
+		formatString: #,0
+		displayFolder: 11. Dashboard\Biểu đồ
+		lineageTag: aacd425f-38d4-4ed6-9225-2c6d1cde137f
+
+	measure 'V · CI' = FORMAT ( [Uplift - cận dưới 95%] * 100, "+0.0;−0.0", "vi-VN" ) & " → " & FORMAT ( [Uplift - cận trên 95%] * 100, "+0.0;−0.0", "vi-VN" ) & " đ.%"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: cbd4ca39-fd82-4ddf-bc6f-9d10e9aa50e2
+
+	measure 'V · Uplift nhạy' = FORMAT ( [Uplift bỏ khách nhiễm (phân tích nhạy)] * 100, "+0.0;−0.0", "vi-VN" ) & " đ.%"
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 50fe3669-939a-4e10-8e62-9e6cf78ad14a
+
+	measure 'Kết luận A/B' = IF ( [Uplift - cận dưới 95%] <= 0 && [Uplift - cận trên 95%] >= 0, "Chứa 0 → chưa kết luận", "Có ý nghĩa thống kê" )
+		displayFolder: 11. Dashboard\Thẻ KPI
+		lineageTag: 6a11c50d-de82-488a-94fa-2a1725e33040
+
+	measure 'Cầu nối · đầu kỳ' =
+			VAR _y = MAX ( dim_date[year] )
+			RETURN CALCULATE ( [Dư nợ], REMOVEFILTERS ( dim_date ), fact_loan_month[month_date_key] = ( _y - 1 ) * 10000 + 1231 )
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 0713ce00-3555-4fa0-8635-5b1243ef8b89
+
+	measure 'Cầu nối · giải ngân gốc' = SUMX ( fact_loan, COALESCE ( fact_loan[original_balance], fact_loan[amount] ) )
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: bc538ccb-8dec-4c9f-a619-5a692ef92f16
+
+	measure 'Cầu nối · chuyển xóa nợ' = CALCULATE ( SUM ( fact_dpd_transition[os_from] ), KEEPFILTERS ( fact_dpd_transition[from_state_key] <= 4 ), KEEPFILTERS ( fact_dpd_transition[to_state_key] IN { 5, 6 } ) )
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: bcd5779b-2297-417f-a189-8c214e95abc4
+
+	measure 'Cầu nối · rời tape' = CALCULATE ( SUM ( fact_dpd_transition[os_from] ), KEEPFILTERS ( fact_dpd_transition[from_state_key] <= 4 ), KEEPFILTERS ( fact_dpd_transition[to_state_key] = 8 ) )
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 4903a4cb-acc5-4855-b8c9-acb1fe380822
+
+	measure 'Cầu nối · chênh lệch' = [Dư nợ] - ( [Cầu nối · đầu kỳ] + [Cầu nối · giải ngân gốc] - [Thu gốc] - [Cầu nối · chuyển xóa nợ] - [Cầu nối · rời tape] )
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 4bf78cfc-afe9-4252-940e-ee8da929628f
+
+	/// Phần nền ẩn của cột chồng (tỷ).
+	measure 'Cầu nối · nền' =
+			VAR _s = SELECTEDVALUE ( 'Bước cầu nối'[Thứ tự] )
+			VAR _o = [Cầu nối · đầu kỳ]
+			VAR _a2 = _o + [Cầu nối · giải ngân gốc]
+			VAR _a3 = _a2 - [Thu gốc]
+			VAR _a4 = _a3 - [Cầu nối · chuyển xóa nợ]
+			VAR _a5 = _a4 - [Cầu nối · rời tape]
+			VAR _d = [Cầu nối · chênh lệch]
+			VAR _v = SWITCH ( _s, 1, 0, 2, _o, 3, _a3, 4, _a4, 5, _a5, 6, MIN ( _a5, _a5 + _d ), 7, 0 )
+			RETURN DIVIDE ( _v, 1e9 )
+		formatString: 0.0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 5a6b60f3-7b55-44f9-a47a-9f16f38b8f8a
+
+	/// Chiều cao thanh màu của cột chồng (tỷ).
+	measure 'Cầu nối · thanh' =
+			VAR _s = SELECTEDVALUE ( 'Bước cầu nối'[Thứ tự] )
+			VAR _v = SWITCH ( _s, 1, [Cầu nối · đầu kỳ], 2, [Cầu nối · giải ngân gốc], 3, [Thu gốc], 4, [Cầu nối · chuyển xóa nợ], 5, [Cầu nối · rời tape], 6, ABS ( [Cầu nối · chênh lệch] ), 7, [Dư nợ] )
+			RETURN DIVIDE ( _v, 1e9 )
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 8a4158cd-7ab0-46bd-956f-05f36eeef7e4
+
+		formatStringDefinition =
+				VAR _s = SELECTEDVALUE ( 'Bước cầu nối'[Thứ tự] )
+				RETURN SWITCH ( _s, 2, """+""#,##0.0", 3, """−""#,##0.0", 4, """−""#,##0.0", 5, """−""#,##0.0", 6, IF ( [Cầu nối · chênh lệch] >= 0, """+""#,##0.0", """−""#,##0.0" ), "#,##0.0" )
+
+	measure 'Thu hồi sau xóa nợ' = [Dư nợ tại ngày xóa nợ] - [Tổn thất tín dụng ròng]
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: ca8c0b2c-2f7e-4dab-9e97-a28e41b02e67
+
+	/// Thu lãi phí trừ tổn thất tín dụng ròng; chưa trừ chi phí vốn, vận hành.
+	measure 'Lợi nhuận sau rủi ro' = [Thu lãi phí] - [Tổn thất tín dụng ròng]
+		formatString: #,0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 396e86b1-9246-44cd-a30d-d556e97a881f
+
+	measure 'T · Lợi nhuận sau rủi ro' = FORMAT ( [Lợi nhuận sau rủi ro] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 855ed8a4-c5f4-422b-b114-27f815c5e1e1
+
+	measure 'T · Thu lãi phí' = FORMAT ( [Thu lãi phí] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: a45fd3b0-ee1b-409c-b596-d9cb735a3ad5
+
+	measure 'T · Tổn thất ròng' = FORMAT ( [Tổn thất tín dụng ròng] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 8e5a9b2c-d15a-41f4-a243-ec3d723356e9
+
+	measure 'T · Dư nợ BQ' = FORMAT ( [Dư nợ bình quân kỳ] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 0a08d487-e1d6-4bf3-9e7b-d229b15ca6c1
+
+	measure 'T · Lợi suất' = FORMAT ( [Lợi suất danh mục %], "0.0%", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 352a7396-331d-4e6f-84c6-f44a1991bdc8
+
+	measure 'T · Dư nợ bị xóa' = FORMAT ( [Dư nợ tại ngày xóa nợ] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 892f37f3-c0ce-4957-858e-be67c3ee74a7
+
+	measure 'T · Thu hồi' = FORMAT ( [Thu hồi sau xóa nợ] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: a77fdcc3-5cc5-4136-831c-850b25c3e2ad
+
+	measure 'T · Giải ngân' = FORMAT ( [Giá trị giải ngân] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 4be45ba0-b220-4660-b7ac-12f3b261fa29
+
+	measure 'T · Thu gốc' = FORMAT ( [Thu gốc] / 1e9, "0.0", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: d6041c43-8d71-47ba-b067-a52e35e9d726
+
+	measure 'T · Roll 1-30' = FORMAT ( [Roll 1-30 → 31-60 %], "0.0%", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 81facff4-f330-4f24-b4f5-b65d9352a260
+
+	measure 'T · >90 xóa nợ' = FORMAT ( [Roll >90 → Xóa nợ %], "0.0%", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: a6bfaa8e-332c-4a48-96ff-98175a57eaa5
+
+	measure 'T · Thu hồi khi bán' = FORMAT ( [Tỷ lệ thu hồi khi bán %], "0.0%", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 88c084b8-b990-4d71-bc91-83460d59d5d1
+
+	measure 'T · Mất tài sản' = FORMAT ( [Tỷ lệ mất tài sản %], "0.0%", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 6eb07a03-7836-41da-a38a-8ff0384f49ab
+
+	measure 'T · Số hồ sơ' = FORMAT ( [Số hồ sơ], "#,0", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: a2738f56-3000-45e4-aa65-e11c60ee3a15
+
+	measure 'T · Tỷ lệ duyệt' = FORMAT ( [Tỷ lệ duyệt], "0.0%", "vi-VN" )
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 0bfef550-4592-4ace-9168-2f3173517998
+
+	measure 'T · Khoản vay BQ' = FORMAT ( [Khoản vay bình quân] / 1e6, "0.0", "vi-VN" ) & " tr"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: e2ea5125-2e74-43fc-be74-4099925ad138
+
+	measure 'T · Dư nợ PAR30' = FORMAT ( [Dư nợ PAR30] / 1e9, "0.00", "vi-VN" ) & " tỷ"
+		displayFolder: 12. Cây chỉ số\Nhãn
+		lineageTag: 022aad5a-7e97-42bf-a212-b4c4c463a604
+
+	measure 'Dư nợ PAR30 (tỷ)' = DIVIDE ( [Dư nợ PAR30], 1e9 )
+		formatString: 0.00
+		displayFolder: 12. Cây chỉ số
+		lineageTag: 5930697a-34ed-415e-86e3-7bbb182afef3
+
+	/// Giá trị có dấu (tỷ) cho waterfall: đầu năm, +giải ngân, −thu gốc, −xóa nợ, −rời tape, ±chênh lệch. Waterfall tự cộng ra cột tổng = dư nợ cuối kỳ.
+	measure 'Cầu nối · giá trị' =
+			VAR _s = SELECTEDVALUE ( 'Bước cầu nối'[Thứ tự] )
+			VAR _v = SWITCH ( _s, 1, [Cầu nối · đầu kỳ], 2, [Cầu nối · giải ngân gốc], 3, - [Thu gốc], 4, - [Cầu nối · chuyển xóa nợ], 5, - [Cầu nối · rời tape], 6, [Cầu nối · chênh lệch] )
+			RETURN DIVIDE ( _v, 1e9 )
+		formatString: +0.0;−0.0;0.0
+		displayFolder: 12. Cây chỉ số
+		lineageTag: d5ecf8eb-9d12-458c-a0d2-c149221a5c90
+
+	column x
+		lineageTag: 91b5b769-facf-4abc-bb86-c8d9facb42b4
+		isNameInferred
+		sourceColumn: [x]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "x", BLANK () )
+

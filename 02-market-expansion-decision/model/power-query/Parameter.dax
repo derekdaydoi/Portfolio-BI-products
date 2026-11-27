@@ -1,0 +1,4 @@
+{
+    ("Category", NAMEOF('Orders'[Category]), 0),
+    ("Sub-Category", NAMEOF('Orders'[Sub-Category]), 1)
+}

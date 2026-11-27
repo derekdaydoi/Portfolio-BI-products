@@ -1,0 +1,127 @@
+table fact_loan_month
+	lineageTag: 5f6122e7-34a4-4dea-b3cd-13d421cd86a8
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 668f56fc-ce0b-4185-9275-e3babefb7d0f
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 21572ab4-50df-422f-b833-92bcb7ef9787
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 56b837d1-3ffd-4925-a463-10ad89b0b187
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8a98fecd-d6bd-4097-992e-a539b26c14e0
+		summarizeBy: none
+		sourceColumn: branch_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 74a59e3d-7091-4e9f-926b-4f8f3283cf8f
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3271a4c0-c0b2-4ddc-a5e1-9b4d40b3de6f
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column dpd_bucket_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d0091121-6168-4ad1-b1f6-f9cc1cb8cf19
+		summarizeBy: none
+		sourceColumn: dpd_bucket_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_group
+		dataType: string
+		lineageTag: bc103a1b-1fe9-42a9-8b52-58bf91f8c148
+		summarizeBy: none
+		sourceColumn: status_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column mob
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a3194c7-b02e-4e54-a75e-ffd492f2b191
+		summarizeBy: none
+		sourceColumn: mob
+
+		annotation SummarizationSetBy = Automatic
+
+	column os
+		dataType: double
+		lineageTag: a03d0450-be37-46ee-b533-8f4ffff2a8d0
+		summarizeBy: none
+		sourceColumn: os
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dpd
+		dataType: int64
+		formatString: 0
+		lineageTag: 60b2d90f-1fdc-4824-af85-2f4cb8b5a869
+		summarizeBy: none
+		sourceColumn: dpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_system
+		dataType: string
+		lineageTag: ae5acc43-34b3-477d-80f3-27e1aad898c9
+		summarizeBy: none
+		sourceColumn: source_system
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw fact_loan_month' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_loan_month = Source{[Schema="dw",Item="fact_loan_month"]}[Data]
+				in
+				    dw_fact_loan_month
+
+	annotation PBI_ResultType = Table
+

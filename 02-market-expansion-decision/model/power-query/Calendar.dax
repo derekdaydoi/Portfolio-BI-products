@@ -1,0 +1,8 @@
+ADDCOLUMNS(
+    CALENDAR( MIN( Orders[Order Date] ), MAX( Orders[Order Date] ) ),
+    "Year", YEAR([Date]),
+    "Quarter", "Q" & FORMAT([Date],"Q"),
+    "MonthNumber", MONTH([Date]),
+    "MonthName", FORMAT([Date],"MMMM"),
+    "Year–Month", FORMAT([Date],"YYYY-MM")
+  )

@@ -1,0 +1,136 @@
+table fact_payment
+	lineageTag: b93eddf7-f4ee-414e-97ab-75bee987c11f
+
+	column txn_id
+		dataType: string
+		lineageTag: 7c5e8150-b4da-4f43-91ae-b043741751d4
+		summarizeBy: none
+		sourceColumn: txn_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column txn_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d7b2c753-70cc-4f12-82d9-017fc2152468
+		summarizeBy: none
+		sourceColumn: txn_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 6d3be487-7232-41ed-a61b-c52c81abd197
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5e2aa6c6-5a0f-4b97-bfa6-c499bf5718a2
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d12f2e1c-f0d2-4e84-8542-1ca0c2e06b54
+		summarizeBy: none
+		sourceColumn: branch_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 64f34e45-2afb-4294-b423-58e8265ba31e
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6587f484-c201-4b4a-a14c-4a74b6c375fa
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column pay_channel
+		dataType: string
+		lineageTag: 5fe9f175-1761-4836-989f-7cf02d00e86b
+		summarizeBy: none
+		sourceColumn: pay_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column txn_type
+		dataType: string
+		lineageTag: 3429c339-4289-4a53-b778-97dedd86b7aa
+		summarizeBy: none
+		sourceColumn: txn_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: 35ffd7d1-b399-4419-8d58-e2afa3325d25
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column principal
+		dataType: double
+		lineageTag: f7be923b-6059-4822-9b58-981599ba9861
+		summarizeBy: none
+		sourceColumn: principal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fee_interest
+		dataType: double
+		lineageTag: 783c23d5-53a7-4209-8b78-d7d095963168
+		summarizeBy: none
+		sourceColumn: fee_interest
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_reversed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: eb6c75d3-5944-4899-bd20-5f077c75ec40
+		summarizeBy: none
+		sourceColumn: is_reversed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw fact_payment' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_payment = Source{[Schema="dw",Item="fact_payment"]}[Data]
+				in
+				    dw_fact_payment
+
+	annotation PBI_ResultType = Table
+

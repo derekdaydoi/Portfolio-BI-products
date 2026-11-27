@@ -1,0 +1,27 @@
+/// Trục cho visual phễu hồ sơ (3 bước)
+table 'Bước phễu'
+	lineageTag: 4f6c2a1e-8b3d-4c5e-9a71-2d0b6e5f3a90
+
+	column Bước
+		dataType: string
+		lineageTag: 7a1d3e9b-2c4f-4b8a-8e56-0f9d1c2b7e31
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Bước]
+		sortByColumn: 'Thứ tự'
+
+	column 'Thứ tự'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0c8e5b7a-6d2f-4e1b-b9a3-5f4c8d2e1a67
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Thứ tự]
+
+	partition 'Bước phễu' = calculated
+		mode: import
+		source = DATATABLE ( "Bước", STRING, "Thứ tự", INTEGER, { { "Hồ sơ nộp", 1 }, { "Đã có quyết định", 2 }, { "Được duyệt", 3 } } )
+
+	annotation PBI_Id = 3b9f2d7c1e4a4f6b8c0d5e2a9f7b1c3d
+

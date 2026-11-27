@@ -1,0 +1,103 @@
+/// 1 dòng = 1 hợp đồng × 1 lần sang tháng. Nguồn: dw.fact_dpd_transition (35_facts_risk.sql). Roll rate, cure rate.
+table fact_dpd_transition
+	lineageTag: cac47f8b-6746-438e-80ab-c1c0b3da6387
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		lineageTag: eaf07c08-bd20-40df-bb33-f2709f936956
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+	column from_month_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 0650766f-3704-4073-9a04-47b7113c7b37
+		summarizeBy: none
+		sourceColumn: from_month_date_key
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: b3176569-4091-4c1b-8f4b-ce9a4bf3ffff
+		sourceColumn: loan_id
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: 78ee75be-9b25-4ef5-b77c-043543f24ad2
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column branch_key
+		dataType: int64
+		isHidden
+		lineageTag: d31a1cca-c8d7-4cd2-899e-c4a9e95d935d
+		summarizeBy: none
+		sourceColumn: branch_key
+
+	column channel_key
+		dataType: int64
+		isHidden
+		lineageTag: c8725963-fe83-44f6-9477-9a683646532e
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: dedbc796-577d-46e7-963e-6673d6391f24
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column from_state_key
+		dataType: int64
+		isHidden
+		lineageTag: 1fa3e0ff-882c-4b80-91e2-770fa63cca1c
+		summarizeBy: none
+		sourceColumn: from_state_key
+
+	column to_state_key
+		dataType: int64
+		isHidden
+		lineageTag: 90e04189-0f71-4b27-b215-c8808468f0e1
+		summarizeBy: none
+		sourceColumn: to_state_key
+
+	column mob
+		dataType: int64
+		lineageTag: 0bc107d6-854a-4ad1-80d1-b446932207a6
+		summarizeBy: none
+		sourceColumn: mob
+
+	column os_from
+		dataType: decimal
+		lineageTag: 4df6e2c9-6a99-44e1-9c63-08b4a98619fb
+		sourceColumn: os_from
+
+	column os_to
+		dataType: decimal
+		lineageTag: cf918213-4b02-4af5-b77a-2d4a9078ff6e
+		sourceColumn: os_to
+
+	column dpd_from
+		dataType: int64
+		lineageTag: 572dad48-d54c-4cc8-9d3b-80b189746678
+		summarizeBy: none
+		sourceColumn: dpd_from
+
+	column dpd_to
+		dataType: int64
+		lineageTag: 33119de7-ac51-444a-8649-a30371538ea8
+		summarizeBy: none
+		sourceColumn: dpd_to
+
+	partition 'dw fact_dpd_transition' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_dpd_transition = Source{[Schema="dw",Item="fact_dpd_transition"]}[Data]
+				in
+				    dw_fact_dpd_transition
+

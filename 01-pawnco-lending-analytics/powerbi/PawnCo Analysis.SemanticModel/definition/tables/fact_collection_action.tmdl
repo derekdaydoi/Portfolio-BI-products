@@ -1,0 +1,98 @@
+table fact_collection_action
+	lineageTag: 06ed73da-c84b-41ba-866c-908e91fe147e
+
+	column action_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5f6b3b6c-2773-474c-8c8e-5de91a689b2b
+		summarizeBy: none
+		sourceColumn: action_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 08535ee4-3f1d-4617-9055-76bdd93a69a8
+		summarizeBy: none
+		sourceColumn: action_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column agency_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 27d839ec-d0ca-49c3-be20-1443f18499cc
+		summarizeBy: none
+		sourceColumn: agency_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 6b402160-18c0-49e5-bb8a-34e9e3036e58
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 689adc05-2955-47c4-a65c-9a160ce1608f
+		summarizeBy: none
+		sourceColumn: branch_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_channel
+		dataType: string
+		lineageTag: da6151d2-6299-4ba2-b88f-87aa464a016c
+		summarizeBy: none
+		sourceColumn: action_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column result
+		dataType: string
+		lineageTag: db753214-e7c6-4163-9ac7-d8ccb2783017
+		summarizeBy: none
+		sourceColumn: result
+
+		annotation SummarizationSetBy = Automatic
+
+	column ptp_amount
+		dataType: double
+		lineageTag: a433a277-eadd-4e1e-a2ea-a920456e4a2a
+		summarizeBy: none
+		sourceColumn: ptp_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_after_paid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 97349598-01ae-42d8-abc9-e0088b2c1446
+		summarizeBy: none
+		sourceColumn: is_after_paid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw fact_collection_action' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_collection_action = Source{[Schema="dw",Item="fact_collection_action"]}[Data]
+				in
+				    dw_fact_collection_action
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PawnCo Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bdb96dc5-0365-41a9-b8e1-5816301c84f1"
+  }
+}

@@ -1,0 +1,6 @@
+DISTINCT (
+    SELECTCOLUMNS (
+        'fact_transaction',
+        "Transaction Type Clean", 'fact_transaction'[transaction_type_clean]
+    )
+)

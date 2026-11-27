@@ -1,0 +1,206 @@
+table fact_loan
+	lineageTag: ecf046b8-d2d6-4b14-b888-16bb45d84c19
+
+	column loan_id
+		dataType: string
+		lineageTag: d70081ad-98be-417d-bb13-e19ebaf993f1
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7afcdd2c-5797-47b4-8243-ae71904c7ab7
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6b65e39a-9965-4ff5-83c1-81fd6a92052f
+		summarizeBy: none
+		sourceColumn: branch_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d25c8e5c-ff65-4e67-be89-1c54bee3bd1f
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1bfe2a69-abea-4147-aa83-67d1de957fd3
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column disbursed_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4bfa2f08-cac8-49d0-aa8d-25f48320f5ec
+		summarizeBy: none
+		sourceColumn: disbursed_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column terminated_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a3f18a59-bc2e-4bd9-a75f-34151751b68a
+		summarizeBy: none
+		sourceColumn: terminated_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column write_off_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 65a060e7-ae64-4e12-98a0-ba95747de069
+		summarizeBy: none
+		sourceColumn: write_off_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_quarter
+		dataType: string
+		lineageTag: 7db70262-4dbd-4264-a80a-2a70cebf653e
+		summarizeBy: none
+		sourceColumn: cohort_quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_status
+		dataType: string
+		lineageTag: debbd0cc-2326-410c-b298-d8269e7e4ae3
+		summarizeBy: none
+		sourceColumn: current_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: b3a7eadb-ba3d-440c-af5f-09cbf1bf2914
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column original_balance
+		dataType: double
+		lineageTag: bf274d21-7e3d-417e-8594-27e5676aed32
+		summarizeBy: none
+		sourceColumn: original_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column collateral_value
+		dataType: double
+		lineageTag: 7665c9c4-d94d-40ec-9729-136ebe3a4175
+		summarizeBy: none
+		sourceColumn: collateral_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ltv
+		dataType: double
+		lineageTag: 00e15f23-68d9-4702-a337-106ee1135689
+		summarizeBy: none
+		sourceColumn: ltv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column credit_score
+		dataType: double
+		lineageTag: d10ecad0-27bc-4ffc-a266-9d7d4dd8deac
+		summarizeBy: none
+		sourceColumn: credit_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_fpd
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f1c89ce8-6103-4d6c-991b-3ae1a7743ae1
+		summarizeBy: none
+		sourceColumn: is_fpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_dpd30_mob
+		dataType: int64
+		formatString: 0
+		lineageTag: 57dcc7e1-a26d-4538-8aa3-3d6d42bbb67d
+		summarizeBy: none
+		sourceColumn: first_dpd30_mob
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_os
+		dataType: double
+		lineageTag: 46bada0f-8a16-45f6-a2a4-da0bde10218b
+		summarizeBy: none
+		sourceColumn: last_os
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_dpd
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c433447-d41a-46ea-9efd-f44810911adc
+		summarizeBy: none
+		sourceColumn: last_dpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8067b5fd-9fa8-47c5-811d-741e756f9426
+		summarizeBy: none
+		sourceColumn: last_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'dw fact_loan' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_loan = Source{[Schema="dw",Item="fact_loan"]}[Data]
+				in
+				    dw_fact_loan
+
+	annotation PBI_ResultType = Table
+

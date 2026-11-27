@@ -1,0 +1,18 @@
+ADDCOLUMNS (
+    CALENDAR ( DATE(2023,1,1), DATE(2023,12,31) ),
+    "Year", YEAR ( [Date] ),
+    "MonthNumber", MONTH ( [Date] ),
+    "MonthName", FORMAT ( [Date], "MMMM" ),
+    "YearMonth", FORMAT ( [Date], "MM/yyyy" ),
+    "YearMonthSort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+    "WeekdayNumber", WEEKDAY ( [Date], 2 ),
+    "WeekdayName", FORMAT ( [Date], "dddd" ),
+    "DayOfMonth", DAY ( [Date] ),
+    "WeekOfMonth", INT ( ( DAY ( [Date] ) - 1 ) / 7 ) + 1,
+    "Week-Month", 
+        "W" & FORMAT ( INT ( ( DAY ( [Date] ) - 1 ) / 7 ) + 1, "0" ) 
+        & " - " & FORMAT ( [Date], "MM/yyyy" ),
+    "WeekMonthSort",
+        ( YEAR ( [Date] ) * 100 + MONTH ( [Date] ) ) * 10
+        + INT ( ( DAY ( [Date] ) - 1 ) / 7 ) + 1
+)

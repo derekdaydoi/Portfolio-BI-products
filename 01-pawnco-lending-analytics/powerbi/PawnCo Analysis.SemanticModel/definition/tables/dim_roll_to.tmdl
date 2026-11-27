@@ -1,0 +1,48 @@
+/// Trạng thái CUỐI KỲ của ma trận roll rate. Cùng nguồn dw.dim_roll_state với dim_roll_from (role-playing dimension).
+table dim_roll_to
+	lineageTag: 0844a5c0-248c-4759-8fed-4fc26b450aff
+
+	column to_state_key
+		dataType: int64
+		isHidden
+		lineageTag: 3091b4d4-021c-4904-89ad-09bfde207f29
+		summarizeBy: none
+		sourceColumn: state_key
+
+	column 'Trạng thái cuối kỳ'
+		dataType: string
+		lineageTag: 5537a566-9d80-4771-8908-4477492c3412
+		sourceColumn: state_label
+
+	column 'Nhóm cuối kỳ'
+		dataType: string
+		lineageTag: 1b70f179-fcee-413f-96bf-63ef7c88f17b
+		sourceColumn: state_group
+
+	column to_is_par30
+		dataType: boolean
+		isHidden
+		lineageTag: 32c364e1-49aa-4eb5-94ca-d9ec14a1efb5
+		sourceColumn: is_par30
+
+	column to_is_exit
+		dataType: boolean
+		isHidden
+		lineageTag: 515eefe1-4c7d-4d21-a8e6-3d9914ee7500
+		sourceColumn: is_exit
+
+	column 'Cuối kỳ' = MID ( [Trạng thái cuối kỳ], 4, 50 )
+		dataType: string
+		lineageTag: 41e01f06-c6f2-423a-bae0-e1fee9edd5b3
+		summarizeBy: none
+		sortByColumn: to_state_key
+
+	partition 'dw dim_roll_state (to)' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_roll_state = Source{[Schema="dw",Item="dim_roll_state"]}[Data]
+				in
+				    dw_dim_roll_state
+

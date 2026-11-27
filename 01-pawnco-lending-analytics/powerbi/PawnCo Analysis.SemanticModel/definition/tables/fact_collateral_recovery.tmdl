@@ -1,0 +1,118 @@
+/// 1 dòng = 1 hợp đồng bị xóa nợ: thanh lý tài sản, tỷ lệ thu hồi, LGD. Nguồn: dw.fact_collateral_recovery.
+table fact_collateral_recovery
+	lineageTag: 83a65f73-6e4d-4c75-91c2-1f0e3d7800fe
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 53e2f77b-aa95-4144-b2ce-65e27930337c
+		sourceColumn: loan_id
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: f383f21e-d48e-4246-95ac-12aa5efe0819
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column branch_key
+		dataType: int64
+		isHidden
+		lineageTag: 1263fc2f-796d-4ce4-86b5-a2adfb31dd6c
+		summarizeBy: none
+		sourceColumn: branch_key
+
+	column channel_key
+		dataType: int64
+		isHidden
+		lineageTag: 0baee3f1-e05e-425e-8b72-2d5cebf29632
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: a18d44c0-a423-4837-a342-2fdada1c4ce6
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column write_off_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 6b25799f-631e-4b51-bef0-0541ac54eaea
+		summarizeBy: none
+		sourceColumn: write_off_date_key
+
+	column liquidation_date_key
+		dataType: int64
+		isHidden
+		lineageTag: f2cbd101-a4ca-4387-ab50-c5acfc5cb8ac
+		summarizeBy: none
+		sourceColumn: liquidation_date_key
+
+	column write_off_level
+		dataType: string
+		lineageTag: 10639c76-f2a5-4150-b22c-e644ab8f0329
+		sourceColumn: write_off_level
+
+	column asset_type
+		dataType: string
+		lineageTag: d0c564d6-6b8c-4d0b-92ed-8e721e67e343
+		sourceColumn: asset_type
+
+	column recovery_status
+		dataType: string
+		isHidden
+		lineageTag: 4ce7ff9b-f834-4b2a-8522-7e1af0f476e0
+		sourceColumn: recovery_status
+
+	column recovery_status_label
+		dataType: string
+		lineageTag: a775e53a-187d-407b-9ab1-0aabb6fb74dc
+		sourceColumn: recovery_status_label
+
+	column os_at_write_off
+		dataType: decimal
+		lineageTag: 8e241e1f-1ae9-4d71-9d10-ab54c9be86f5
+		sourceColumn: os_at_write_off
+
+	column sale_value
+		dataType: decimal
+		lineageTag: b8a4d9ff-412a-43b6-815e-a1711964b66a
+		sourceColumn: sale_value
+
+	column liquidation_cost
+		dataType: decimal
+		lineageTag: cbd64f07-3d23-495f-845f-3c04c3fdce9d
+		sourceColumn: liquidation_cost
+
+	column net_sale_value
+		dataType: decimal
+		lineageTag: 6ca991c1-97d1-4cb5-8bde-dc06ec3dfbcf
+		sourceColumn: net_sale_value
+
+	column cash_after_write_off
+		dataType: decimal
+		lineageTag: 20c2cc97-bfc6-4899-9182-5fc32abbbe62
+		sourceColumn: cash_after_write_off
+
+	column days_to_liquidate
+		dataType: int64
+		lineageTag: 210ce3eb-4a06-4bc6-aedf-40b749132c70
+		summarizeBy: none
+		sourceColumn: days_to_liquidate
+
+	column 'Tài sản' = SWITCH ( [asset_type], "CAR", "Ô tô", "MOTORBIKE", "Xe máy", [asset_type] )
+		dataType: string
+		lineageTag: a14041a4-1d4c-4bd7-9833-c0c5d72d0d28
+		summarizeBy: none
+
+	partition 'dw fact_collateral_recovery' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_collateral_recovery = Source{[Schema="dw",Item="fact_collateral_recovery"]}[Data]
+				in
+				    dw_fact_collateral_recovery
+

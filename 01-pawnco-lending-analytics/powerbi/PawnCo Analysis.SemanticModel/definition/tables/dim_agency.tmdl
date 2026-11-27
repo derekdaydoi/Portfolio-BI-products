@@ -1,0 +1,60 @@
+table dim_agency
+	lineageTag: 6be5d5c8-5348-432a-bc54-546abc01a1bd
+
+	column agency_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24265872-caee-4801-a27d-1b937c9ceb7f
+		summarizeBy: none
+		sourceColumn: agency_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column agency_code
+		dataType: string
+		lineageTag: 8c55313d-84ba-4a68-952b-f2d03f06a987
+		summarizeBy: none
+		sourceColumn: agency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column fee_model
+		dataType: string
+		lineageTag: 57271e41-41b6-4292-ad18-b4abf87d3d44
+		summarizeBy: none
+		sourceColumn: fee_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column fee_value
+		dataType: double
+		lineageTag: a1815760-44b1-4cbb-8f51-af4d1eed473d
+		summarizeBy: none
+		sourceColumn: fee_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Agency = "Agency " & [agency_code]
+		dataType: string
+		lineageTag: a7dfb086-2ebd-4e8b-a380-628478143452
+		summarizeBy: none
+
+	column 'Cách tính phí' = SWITCH ( [fee_model], "PCT_COLLECTED", FORMAT ( [fee_value], "0%", "vi-VN" ) & " tiền thu", "PER_ACTION", FORMAT ( [fee_value], "#,0", "vi-VN" ) & " đ / lượt", [fee_model] )
+		dataType: string
+		lineageTag: 66886a35-cb9d-43d0-a977-d89c7d443248
+		summarizeBy: none
+
+	partition 'dw dim_agency' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_agency = Source{[Schema="dw",Item="dim_agency"]}[Data]
+				in
+				    dw_dim_agency
+
+	annotation PBI_ResultType = Table
+

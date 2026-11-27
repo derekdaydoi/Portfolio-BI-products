@@ -1,0 +1,72 @@
+/// 1 dòng = 1 agency × 1 hợp đồng được giao: tiền thu, phí, chi phí trên mỗi đồng thu. Nguồn: dw.fact_agency_case.
+table fact_agency_case
+	lineageTag: f4d96033-0d6b-48a2-b38e-9838183dea4e
+
+	column agency_key
+		dataType: int64
+		isHidden
+		lineageTag: 2a43d065-32ca-43b2-a806-5bc17c581c28
+		summarizeBy: none
+		sourceColumn: agency_key
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: d1b229e3-c891-4789-8484-4c2db52e5d49
+		sourceColumn: loan_id
+
+	column branch_key
+		dataType: int64
+		isHidden
+		lineageTag: 275444bb-9829-46b6-a994-457e2efdaa85
+		summarizeBy: none
+		sourceColumn: branch_key
+
+	column first_action_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 986047b5-1b09-4340-8ece-e83b45c94cea
+		summarizeBy: none
+		sourceColumn: first_action_date_key
+
+	column last_action_date_key
+		dataType: int64
+		isHidden
+		lineageTag: eb140266-2a51-4367-8ec8-32419b3a3281
+		summarizeBy: none
+		sourceColumn: last_action_date_key
+
+	column actions
+		dataType: int64
+		lineageTag: 64f8aa5e-a24f-4efe-9f4f-b94021dbb042
+		sourceColumn: actions
+
+	column billable_actions
+		dataType: int64
+		lineageTag: 3ae7f957-913a-40cd-bb2b-8c23c8aa5118
+		sourceColumn: billable_actions
+
+	column collected
+		dataType: decimal
+		lineageTag: 1d2f0b28-5319-4180-ad0b-4e4f3885eb33
+		sourceColumn: collected
+
+	column agency_fee
+		dataType: decimal
+		lineageTag: 55758451-0fdb-4d4b-9526-77ac82726d27
+		sourceColumn: agency_fee
+
+	column is_paid
+		dataType: boolean
+		lineageTag: ec3dbeee-1b2c-41cc-b77e-f87ed4827471
+		sourceColumn: is_paid
+
+	partition 'dw fact_agency_case' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_agency_case = Source{[Schema="dw",Item="fact_agency_case"]}[Data]
+				in
+				    dw_fact_agency_case
+

@@ -1,0 +1,5 @@
+{
+    ("Total Revenue", NAMEOF('Orders'[Total Revenue]), 0),
+    ("Total Profit", NAMEOF('Orders'[Total Profit]), 1),
+    ("Return Rate", NAMEOF('Orders'[Return Rate]), 2)
+}

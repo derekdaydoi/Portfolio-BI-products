@@ -1,0 +1,109 @@
+table dim_date
+	lineageTag: b535f148-cac7-4307-a73d-591470d0eb38
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 15385564-b4f1-4969-bce9-dce7b0b49fc2
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		isUnique
+		formatString: Long Date
+		lineageTag: ad7c0dbd-95dc-4412-9a0e-fe34bca0ec59
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b9660bc-81cc-452f-b6f1-ba119c768873
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_label
+		dataType: string
+		lineageTag: 719b93fd-add4-41fd-96ac-284904f8b105
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: c91f9d80-d650-4fdc-b403-5c39ccb6ad42
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c4701248-b5e5-4eff-9a7f-e4d76cbd85de
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 179e29e4-43be-481b-8894-983646876fbf
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_month_end
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 17dd90f1-7aaa-490a-a712-6714bc03adc4
+		summarizeBy: none
+		sourceColumn: is_month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_weekday
+		dataType: int64
+		formatString: 0
+		lineageTag: 61a3e98c-9beb-43e3-8788-1b2b0925c4c0
+		summarizeBy: none
+		sourceColumn: iso_weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tháng = FORMAT ( [month_start], "MM/yy" )
+		dataType: string
+		lineageTag: 40a50a45-d259-4df2-ad0d-24bf12ddbc42
+		summarizeBy: none
+		sortByColumn: month_label
+
+	partition 'dw dim_date' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_date = Source{[Schema="dw",Item="dim_date"]}[Data],
+				    #"Removed unknown date" = Table.SelectRows(dw_dim_date, each [date_key] <> -1)
+				in
+				    #"Removed unknown date"
+
+	annotation PBI_ResultType = Table
+

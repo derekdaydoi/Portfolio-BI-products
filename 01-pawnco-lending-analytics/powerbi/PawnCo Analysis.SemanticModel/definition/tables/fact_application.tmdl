@@ -1,0 +1,143 @@
+table fact_application
+	lineageTag: ad99d24e-4b1c-4b6f-b654-83ea53bd64d4
+
+	column app_id
+		dataType: string
+		lineageTag: 173ad3d0-9368-468c-86cf-3e1ee68a04ee
+		summarizeBy: none
+		sourceColumn: app_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1da7b77b-5fca-4bc2-b372-5c95ca74a5a9
+		summarizeBy: none
+		sourceColumn: created_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6804f30c-647b-48df-85bf-d4748aeb810f
+		summarizeBy: none
+		sourceColumn: branch_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 35dcfcdc-e409-445b-8799-8a445ced972d
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d977cf28-cf41-44a3-a082-d5856db4375a
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column submit_device
+		dataType: string
+		lineageTag: 281f0187-8302-46a0-908d-a448a86aef5f
+		summarizeBy: none
+		sourceColumn: submit_device
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_type
+		dataType: string
+		lineageTag: be048386-b131-4370-a6cf-620def37d7b1
+		summarizeBy: none
+		sourceColumn: asset_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column decision
+		dataType: string
+		lineageTag: 5f890643-9b4c-47c9-8afd-6d296ef0fa08
+		summarizeBy: none
+		sourceColumn: decision
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_approved
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 63ef754f-deff-45a7-acea-adb9694e9c5d
+		summarizeBy: none
+		sourceColumn: is_approved
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_decided
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 415058b1-1ea5-4e24-a00f-8e20191cfdfe
+		summarizeBy: none
+		sourceColumn: is_decided
+
+		annotation SummarizationSetBy = Automatic
+
+	column requested_amount
+		dataType: double
+		lineageTag: 5d09c195-ce55-4f57-843b-baffbf8df841
+		summarizeBy: none
+		sourceColumn: requested_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column appraised_value
+		dataType: double
+		lineageTag: 47d1fabb-4fa0-4666-9d50-782642413f66
+		summarizeBy: none
+		sourceColumn: appraised_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reject_reason
+		dataType: string
+		lineageTag: 928ce4d4-0d79-4a97-b55a-343f7b60f0d1
+		summarizeBy: none
+		sourceColumn: reject_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 7f66fe7c-7ad6-4c13-9f2b-38441c95a909
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw fact_application' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_fact_application = Source{[Schema="dw",Item="fact_application"]}[Data]
+				in
+				    dw_fact_application
+
+	annotation PBI_ResultType = Table
+

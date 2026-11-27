@@ -1,0 +1,48 @@
+table dim_product
+	lineageTag: 4a64aab9-3328-443f-a90a-482417b633d6
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 870ef8ce-c8df-4841-b4af-7f2604fb5c5f
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_type
+		dataType: string
+		lineageTag: 7b566d3e-317c-4636-9b68-53faff48729d
+		summarizeBy: none
+		sourceColumn: loan_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column collateral_type
+		dataType: string
+		lineageTag: c52a8e4c-68a6-4b24-93e4-ee056d9b41b6
+		summarizeBy: none
+		sourceColumn: collateral_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_family
+		dataType: string
+		lineageTag: a7d0e523-74be-4b58-bd70-e6c76e840f2d
+		summarizeBy: none
+		sourceColumn: product_family
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_product' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_product = Source{[Schema="dw",Item="dim_product"]}[Data]
+				in
+				    dw_dim_product
+
+	annotation PBI_ResultType = Table
+

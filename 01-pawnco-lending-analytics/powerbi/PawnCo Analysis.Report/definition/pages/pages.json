@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1_tong_quan",
+    "p2_tang_truong",
+    "p3_chat_luong",
+    "p4_rui_ro",
+    "p5_thu_hoi",
+    "p6_chien_dich",
+    "p7_cay_chi_so"
+  ],
+  "activePageName": "p7_cay_chi_so"
+}

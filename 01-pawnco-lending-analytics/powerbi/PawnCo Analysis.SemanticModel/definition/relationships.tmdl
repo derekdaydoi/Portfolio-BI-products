@@ -1,0 +1,229 @@
+relationship ef229ce1-462d-4ba1-a6bc-6991c44f4831
+	fromColumn: fact_application.branch_key
+	toColumn: dim_branch.branch_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 3cf1e5da-6611-466f-b5e3-6bccc81dd127
+	fromColumn: fact_application.channel_key
+	toColumn: dim_channel.channel_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 0449b16b-7fb3-493b-ab2a-a6d979e072bf
+	fromColumn: fact_application.created_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship cfb857f7-bd71-41c0-af8a-835bc631b34d
+	fromColumn: fact_application.customer_key
+	toColumn: dim_customer.customer_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship f19ca096-a8a6-432e-aeb5-2a7d3ea01033
+	fromColumn: fact_campaign_member.send_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 1e375946-6752-49fe-bc6c-20cba3303a77
+	fromColumn: fact_campaign_member.customer_key
+	toColumn: dim_customer.customer_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship fe63462c-9b36-421d-8b28-1cf379f515a2
+	fromColumn: fact_collection_action.agency_key
+	toColumn: dim_agency.agency_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship b9591065-429b-407b-a201-7cae047ca6f0
+	fromColumn: fact_collection_action.branch_key
+	toColumn: dim_branch.branch_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 5df511cc-9d48-486f-b0a8-154d68aed093
+	fromColumn: fact_collection_action.action_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 6538bbdd-f677-4c89-b234-4581e76188c2
+	fromColumn: fact_loan_month.branch_key
+	toColumn: dim_branch.branch_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship a13e054f-54ea-4b33-9d38-fe29e4a74184
+	fromColumn: fact_loan_month.channel_key
+	toColumn: dim_channel.channel_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 3ecfa950-ca7f-41bb-9dec-656500cd999b
+	fromColumn: fact_loan_month.dpd_bucket_key
+	toColumn: dim_dpd_bucket.dpd_bucket_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship c4487375-477d-4dcf-bb35-26437d3b9b99
+	fromColumn: fact_loan_month.month_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 85c3c4d4-0de3-45ac-b3a6-5822c5ce6769
+	fromColumn: fact_loan_month.customer_key
+	toColumn: dim_customer.customer_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ddb6dae7-7ee6-4203-b506-5576a5f063d1
+	fromColumn: fact_loan_month.product_key
+	toColumn: dim_product.product_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 1b6e8d5c-7e2c-4d75-9818-099c7be729be
+	fromColumn: fact_loan.branch_key
+	toColumn: dim_branch.branch_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship d9d95a70-9124-4773-8df9-db645bbc261f
+	fromColumn: fact_loan.channel_key
+	toColumn: dim_channel.channel_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ec76b596-d289-47c1-ac7f-e37ce9d1f715
+	fromColumn: fact_loan.disbursed_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship fc69100a-e8b8-404a-87c6-f15f9d940966
+	isActive: false
+	fromColumn: fact_loan.terminated_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 00ce2759-f77c-4afe-9fb8-ab9488607b8c
+	isActive: false
+	fromColumn: fact_loan.write_off_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship c48195b8-05d5-4772-bfa6-989b09a2dec3
+	fromColumn: fact_loan.customer_key
+	toColumn: dim_customer.customer_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 1d7270b8-79f0-4cd7-a1ad-bf707fa838a9
+	fromColumn: fact_loan.product_key
+	toColumn: dim_product.product_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 9cc18f10-3872-440e-b630-a6f680e8a6f3
+	fromColumn: fact_payment.branch_key
+	toColumn: dim_branch.branch_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 4569a3c8-a5b7-41fa-803d-1d102613f2bf
+	fromColumn: fact_payment.channel_key
+	toColumn: dim_channel.channel_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 781c254b-d6e5-4539-a394-46d5403e4d9e
+	fromColumn: fact_payment.txn_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship d65544bd-4598-4601-b200-886f4c8f2d04
+	fromColumn: fact_payment.customer_key
+	toColumn: dim_customer.customer_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 931d3f2c-c8b5-4f65-bc93-d3a1f16ede1c
+	fromColumn: fact_payment.product_key
+	toColumn: dim_product.product_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship fact_dpd_transition_month_date_key_dim_date_date_key
+	fromColumn: fact_dpd_transition.month_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_dpd_transition_customer_key_dim_customer_customer_key
+	fromColumn: fact_dpd_transition.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship fact_dpd_transition_branch_key_dim_branch_branch_key
+	fromColumn: fact_dpd_transition.branch_key
+	toColumn: dim_branch.branch_key
+
+relationship fact_dpd_transition_channel_key_dim_channel_channel_key
+	fromColumn: fact_dpd_transition.channel_key
+	toColumn: dim_channel.channel_key
+
+relationship fact_dpd_transition_product_key_dim_product_product_key
+	fromColumn: fact_dpd_transition.product_key
+	toColumn: dim_product.product_key
+
+relationship fact_dpd_transition_from_state_key_dim_roll_from_from_state_key
+	fromColumn: fact_dpd_transition.from_state_key
+	toColumn: dim_roll_from.from_state_key
+
+relationship fact_dpd_transition_to_state_key_dim_roll_to_to_state_key
+	fromColumn: fact_dpd_transition.to_state_key
+	toColumn: dim_roll_to.to_state_key
+
+relationship fact_collateral_recovery_write_off_date_key_dim_date_date_key
+	fromColumn: fact_collateral_recovery.write_off_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_collateral_recovery_liquidation_date_key_dim_date_date_key
+	isActive: false
+	fromColumn: fact_collateral_recovery.liquidation_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_collateral_recovery_customer_key_dim_customer_customer_key
+	fromColumn: fact_collateral_recovery.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship fact_collateral_recovery_branch_key_dim_branch_branch_key
+	fromColumn: fact_collateral_recovery.branch_key
+	toColumn: dim_branch.branch_key
+
+relationship fact_collateral_recovery_channel_key_dim_channel_channel_key
+	fromColumn: fact_collateral_recovery.channel_key
+	toColumn: dim_channel.channel_key
+
+relationship fact_collateral_recovery_product_key_dim_product_product_key
+	fromColumn: fact_collateral_recovery.product_key
+	toColumn: dim_product.product_key
+
+relationship fact_agency_case_agency_key_dim_agency_agency_key
+	fromColumn: fact_agency_case.agency_key
+	toColumn: dim_agency.agency_key
+
+relationship fact_agency_case_branch_key_dim_branch_branch_key
+	fromColumn: fact_agency_case.branch_key
+	toColumn: dim_branch.branch_key
+
+relationship fact_agency_case_first_action_date_key_dim_date_date_key
+	fromColumn: fact_agency_case.first_action_date_key
+	toColumn: dim_date.date_key
+

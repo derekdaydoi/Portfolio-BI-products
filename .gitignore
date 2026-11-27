@@ -1,0 +1,5 @@
+**/.pbi/
+*.bak*/
+cache.abf
+localSettings.json
+

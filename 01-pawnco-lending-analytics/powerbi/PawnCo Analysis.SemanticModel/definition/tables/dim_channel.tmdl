@@ -1,0 +1,48 @@
+table dim_channel
+	lineageTag: 28fd9b6f-de42-4178-ba67-1ac0b6ff0b5f
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c0d4bb2-9089-4d37-a997-eca5d8846954
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_name
+		dataType: string
+		lineageTag: a290aa0d-b425-4061-a45a-32a2dd155272
+		summarizeBy: none
+		sourceColumn: channel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_group_code
+		dataType: string
+		lineageTag: c0b9a4ee-498a-48c5-b069-60fc4be82f4e
+		summarizeBy: none
+		sourceColumn: channel_group_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_group_name
+		dataType: string
+		lineageTag: bcebfd26-5523-4304-8870-a702cfe64e6c
+		summarizeBy: none
+		sourceColumn: channel_group_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_channel' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost", "PawnCo"),
+				    dw_dim_channel = Source{[Schema="dw",Item="dim_channel"]}[Data]
+				in
+				    dw_dim_channel
+
+	annotation PBI_ResultType = Table
+
