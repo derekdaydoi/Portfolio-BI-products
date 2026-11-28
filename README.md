@@ -1,8 +1,8 @@
 # Portfolio BI · Nguyễn Thái Hoàng
 
-**Data / BI Analyst** · SQL · Power BI (DAX, Power Query, PBIP/TMDL) · Lending & Fintech · Data storytelling
+**Data / BI Analyst** · SQL · BI Developer · Lending & Fintech · Data storytelling
 
-Mỗi dự án đi trọn một mạch: **pain point của lãnh đạo → cây vấn đề MECE → metric tree → làm sạch dữ liệu → model & DAX → dashboard → nhận định & khuyến nghị → tự rà soát**.
+Mỗi dự án đi trọn một mạch: **pain point của lãnh đạo → cây vấn đề MECE → metric tree → làm sạch dữ liệu → model & DAX → dashboard → nhận định & khuyến nghị **.
 
 ---
 
