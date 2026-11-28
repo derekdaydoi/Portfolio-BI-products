@@ -123,9 +123,7 @@ graph LR
 
 ## 6. Dữ liệu và làm sạch (SQL Server)
 
-Warehouse đi theo 3 lớp `raw → clean → dw`: lớp `dw` là star schema gồm 8 dimension và 9 fact. Build lại toàn bộ từ dữ liệu thô mất **63 giây**, có **26 kiểm thử tự động**: trượt một bài là pipeline dừng.
-
-Một số lỗi bắt được và cách xử lý (đủ 25 quy tắc trong [docs/DECISIONS.md](docs/DECISIONS.md)):
+Warehouse đi theo 3 lớp `raw → clean → dw`: lớp `dw` là star schema gồm 8 dimension và 9 fact. 
 
 | Lỗi | Phát hiện bằng | Xử lý | Nếu bỏ qua |
 |---|---|---|---|
