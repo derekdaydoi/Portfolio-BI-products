@@ -25,13 +25,11 @@ Mỗi thư mục có: `README.md` (câu chuyện đầy đủ) · `dashboard/` (
 
 ## Cách tôi làm một dự án BI
 
-1. **Viết lại yêu cầu thành câu hỏi có người chịu trách nhiệm và quyết định đi kèm.**
-2. **Tách vấn đề MECE**, mỗi nhánh là một trang dashboard.
-3. **Metric tree từ chỉ số đích xuống đòn bẩy**, khóa định nghĩa (mẫu số, thời điểm, loại trừ) trước khi viết DAX.
+1. **Viết lại yêu cầu thành câu hỏi và cố gắng dự đoán xem painpoint của người xem là gì**
+2. **Phân tách vấn đề theo phương thức MECE **
+3. **Xây dựng metric tree và dự đoán những phần cần thiết trong phần visualize**, khóa định nghĩa (mẫu số, thời điểm, loại trừ) trước khi viết DAX.
 4. **Làm sạch có nhật ký và đối soát bằng nguồn độc lập.**
-5. **Mockup trước, dựng sau**: tiêu đề mỗi trang là một câu kết luận; màu sắc mang ngữ nghĩa (tốt / cảnh báo / xấu) nhất quán.
-6. **Tự rà soát**: kiểm lại mọi kết luận trên số, ghi rõ giới hạn và những gì đã sửa.
 
 ---
 
-© Nguyễn Thái Hoàng · Dữ liệu trong các dự án là dữ liệu mô phỏng, công khai hoặc đã thay bằng số giả.
+© Nguyễn Thái Hoàng · Dữ liệu trong các dự án là dữ liệu mô phỏng lại những công việc của tôi trong quá khứ, bao gồm freelanc và các công việc đã từng làm.
