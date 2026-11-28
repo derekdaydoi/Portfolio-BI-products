@@ -2,9 +2,8 @@
 
 **Từ dữ liệu thô đến quyết định: SQL warehouse → Power BI semantic model → dashboard 7 trang cho Ban điều hành.**
 
-> Tác giả: **Nguyễn Thái Hoàng** · Vai trò: Data / BI Analyst (làm một mình từ đầu đến cuối)
-> Công cụ: SQL Server · T-SQL · Power BI (PBIP/TMDL, DAX, PBIR) · Dữ liệu mô phỏng, không phải số thật của tổ chức nào.
-
+> Tác giả: **Nguyễn Thái Hoàng** · Vai trò: Data / BI Analyst (end to end)
+> Công cụ: SQL Server · T-SQL · Power BI (PBIP/TMDL, DAX, PBIR) · Dữ liệu mô phỏng
 ![Tổng quan danh mục](images/page1.png)
 
 | Xem nhanh | |
