@@ -53,16 +53,15 @@ Người hỏi là Ban điều hành: CEO, Giám đốc Rủi ro, Trưởng phò
 3. **Khóa định nghĩa chỉ số với người dùng.** Thống nhất mẫu số, thời điểm đo và trường hợp loại trừ trước khi viết DAX. Phần lớn tranh cãi về số liệu đến từ định nghĩa, không phải từ code.
 4. **Profiling và làm sạch có nhật ký.** Mỗi lỗi dữ liệu được ghi vào `audit.dq_issue`: số dòng ảnh hưởng, cách xử lý, tác động lên KPI nếu bỏ qua.
 5. **Đối soát bằng nguồn độc lập.** Không đưa số lên dashboard khi chưa khớp với một nguồn thứ hai.
-6. **Thiết kế mockup, duyệt, rồi mới dựng.** Dashboard được vẽ trên canvas trước, lãnh đạo duyệt bố cục xong mới dựng trong Power BI.
 
 ## 3. Kinh nghiệm domain áp dụng vào dự án
 
 Những điểm sau tôi biết từ thực tế làm phân tích cho vay. Nếu bỏ qua, số trên dashboard sẽ sai một cách khó phát hiện:
 
-- **Dư nợ là số dư (semi-additive):** cộng được theo chi nhánh, nhưng không cộng qua các tháng. Measure lấy đúng tháng chốt cuối cùng trong ngữ cảnh lọc.
+- **Dư nợ là số dư (semi-additive):** cộng được theo chi nhánh, nhưng không cộng qua các tháng.
 - **Tỷ lệ duyệt tính trên hồ sơ đã có quyết định.** Khách tự hủy không vào mẫu số; tính sai chỗ này lệch khoảng 3 điểm %.
 - **Vintage chỉ hợp lệ khi lứa đủ tuổi.** Ô của lứa chưa đủ tháng tuổi phải để trống, không hiện 0%. Lứa giải ngân trước khi có snapshot bị cắt dữ liệu từ bên trái (left-censoring), nên chỉ đưa vào từ lứa 2025Q1.
-- **Roll rate trả lời câu hỏi mà vintage không trả lời được.** Vintage nhìn theo lứa giải ngân; roll rate nhìn theo thời điểm hiện tại: nợ đang trượt nhanh cỡ nào. Báo cáo rủi ro tốt cần cả hai.
+- **Roll rate trả lời câu hỏi mà vintage không trả lời được.** Vintage nhìn theo lứa giải ngân; roll rate nhìn theo thời điểm hiện tại: nợ đang trượt nhanh cỡ nào. Báo cáo rủi ro tốt cần cả hai. Theo kinh nghiệm của tôi trong ngành cầm đồ, ô tô là sản phẩm sẽ trôi rất nhanh nếu không kiểm soát tốt DPD tranjactory, kinh doanh bền thường là xe máy
 - **Cầm đồ khác tín chấp ở tài sản đảm bảo.** Tổn thất thật là LGD (tổn thất khi vỡ nợ) sau khi bán tài sản, không phải dư nợ bị xóa.
 - **A/B phải đo theo nhóm được phân công (intention-to-treat).** Khách nhóm đối chứng vẫn nhận SMS do lỗi vận hành (32 khách) được giữ nguyên trong nhóm; bản loại họ ra chỉ dùng để kiểm tra độ nhạy.
 
