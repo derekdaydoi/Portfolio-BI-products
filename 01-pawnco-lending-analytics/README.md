@@ -54,7 +54,6 @@ Người hỏi là Ban điều hành: CEO, Giám đốc Rủi ro, Trưởng phò
 4. **Profiling và làm sạch có nhật ký.** Mỗi lỗi dữ liệu được ghi vào `audit.dq_issue`: số dòng ảnh hưởng, cách xử lý, tác động lên KPI nếu bỏ qua.
 5. **Đối soát bằng nguồn độc lập.** Không đưa số lên dashboard khi chưa khớp với một nguồn thứ hai.
 6. **Thiết kế mockup, duyệt, rồi mới dựng.** Dashboard được vẽ trên canvas trước, lãnh đạo duyệt bố cục xong mới dựng trong Power BI.
-7. **Kể chuyện bằng kết luận, không bằng biểu đồ.** Tiêu đề mỗi trang là một câu kết luận. Biểu đồ chỉ là bằng chứng.
 
 ## 3. Kinh nghiệm domain áp dụng vào dự án
 
