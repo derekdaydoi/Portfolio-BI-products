@@ -2,8 +2,9 @@
 
 **Từ dữ liệu thô đến quyết định: SQL warehouse → Power BI semantic model → dashboard 7 trang cho Ban điều hành.**
 
-> Tác giả: **Nguyễn Thái Hoàng** · Vai trò: Data / BI Analyst (end to end)
-> Công cụ: SQL Server · T-SQL · Power BI (PBIP/TMDL, DAX, PBIR) · Dữ liệu mô phỏng
+> **Tác giả:** Nguyễn Thái Hoàng · **Vai trò:** Data / BI Analyst (end to end)<br>
+> **Công cụ:** SQL Server · T-SQL · Power BI (PBIP/TMDL, DAX, PBIR) · Dữ liệu mô phỏng
+
 ![Tổng quan danh mục](images/page1.png)
 
 | Xem nhanh | |
@@ -61,7 +62,7 @@ Những điểm sau tôi biết từ thực tế làm phân tích cho vay. Nếu
 - **Dư nợ là số dư (semi-additive):** cộng được theo chi nhánh, nhưng không cộng qua các tháng.
 - **Tỷ lệ duyệt tính trên hồ sơ đã có quyết định.** Khách tự hủy không vào mẫu số; tính sai chỗ này lệch khoảng 3 điểm %.
 - **Vintage chỉ hợp lệ khi lứa đủ tuổi.** Ô của lứa chưa đủ tháng tuổi phải để trống, không hiện 0%. Lứa giải ngân trước khi có snapshot bị cắt dữ liệu từ bên trái (left-censoring), nên chỉ đưa vào từ lứa 2025Q1.
-- **Roll rate trả lời câu hỏi mà vintage không trả lời được.** Vintage nhìn theo lứa giải ngân; roll rate nhìn theo thời điểm hiện tại: nợ đang trượt nhanh cỡ nào. Báo cáo rủi ro tốt cần cả hai. Theo kinh nghiệm của tôi trong ngành cầm đồ, ô tô là sản phẩm sẽ trôi rất nhanh nếu không kiểm soát tốt DPD tranjactory, kinh doanh bền thường là xe máy
+- **Roll rate trả lời câu hỏi mà vintage không trả lời được.** Vintage nhìn theo lứa giải ngân; roll rate nhìn theo thời điểm hiện tại: nợ đang trượt nhanh cỡ nào. Báo cáo rủi ro tốt cần cả hai. Theo kinh nghiệm của tôi trong ngành cầm đồ, khoản vay ô tô trượt nhóm nợ rất nhanh nếu không kiểm soát tốt hành trình DPD (DPD trajectory); mảng kinh doanh bền thường là xe máy.
 - **Cầm đồ khác tín chấp ở tài sản đảm bảo.** Tổn thất thật là LGD (tổn thất khi vỡ nợ) sau khi bán tài sản, không phải dư nợ bị xóa.
 - **A/B phải đo theo nhóm được phân công (intention-to-treat).** Khách nhóm đối chứng vẫn nhận SMS do lỗi vận hành (32 khách) được giữ nguyên trong nhóm; bản loại họ ra chỉ dùng để kiểm tra độ nhạy.
 
@@ -123,7 +124,7 @@ graph LR
 
 ## 6. Dữ liệu và làm sạch (SQL Server)
 
-Warehouse đi theo 3 lớp `raw → clean → dw`: lớp `dw` là star schema gồm 8 dimension và 9 fact. 
+Warehouse đi theo 3 lớp `raw → clean → dw`: lớp `dw` là star schema gồm 8 dimension và 9 fact.
 
 | Lỗi | Phát hiện bằng | Xử lý | Nếu bỏ qua |
 |---|---|---|---|
